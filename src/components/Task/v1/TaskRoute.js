@@ -24,4 +24,12 @@ router.delete('/taskDelete', [authorizationMiddleware.isAdminAuthorized, validat
 );
 
 router.post('/assign', [authorizationMiddleware.isAdminAuthorized], (req, res) => controller.assignTask(req, res));
+
+router.get('/assigndetail', [authorizationMiddleware.isAdminAuthorized], (req, res) =>
+   controller.assignDetail(req, res)
+);
+
+router.get('/assignlist', [authorizationMiddleware.isAdminAuthorized], (req, res) => controller.assignlists(req, res));
+
 module.exports = router;
+            

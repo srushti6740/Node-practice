@@ -12,6 +12,7 @@ const {
    getSortOrder,
    getSortBy
 } = require('../../../utils/helper');
+const TaskassignModel = require('../model/TaskassignModel');
 
 class Controller {
    static async createTaskCtrl(req, res) {
@@ -175,11 +176,11 @@ class Controller {
 
    static async assignTask(req, res) {
       try {
-         const { taskId, userIds  } = req.body;
+         const { taskId, userId } = req.body;
 
          const assignments = await TaskService.assignTask({
             taskId,
-            userIds,
+            userId,
             assignedBy: req.user._id
          });
 
@@ -194,6 +195,61 @@ class Controller {
 
          return handleHTTPError({ error, res });
       }
+   }
+
+   static async assignlists(req, res) {
+      try {
+         const pageNumber = getPageNumber(req);
+         const recordsPerPage = getRecordsPerPage(req);
+         const sortOrder = getSortOrder(req);
+
+         const { tasks, sortField, total } = await TaskService.assignTaskList({
+            sortOrder,
+            pageNumber,
+            recordsPerPage
+         });
+
+         return createResponse({
+            res,
+            status: STATUS_CODES.OK,
+            message: req.__('TASK.LIST.SUCCESS'),
+            payload: { tasks },
+            pager: {
+               sortField,
+               sortOrder,
+               pageNumber,
+               recordsPerPage,
+               totalRecords: total
+            }
+         });
+      } catch (error) {
+         logger.error(__filename, 'assignlists', req.custom.uuid, 'Error during get assigned task list', error);
+
+         return handleHTTPError({ error, res });
+      }
+   }
+
+   static async assignDetail(req, res) {
+      let taskassign;
+      try {
+         taskassign = await TaskService.getTaskAssignById(req.query.id);
+      } catch (error) {
+         if (!(error instanceof ServiceError)) {
+            throw error;
+         }
+         switch (error.error) {
+            case 'DATA_NOT_EXIST':
+               throw new CustomError(['TASK.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
+            default:
+               throw error;
+         }
+      }
+      return createResponse({
+         res,
+         status: STATUS_CODES.OK,
+         message: req.__('TASK.DETAIL.SUCCESS'),
+         payload:  taskassign 
+      });
    }
 }
 

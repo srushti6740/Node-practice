@@ -93,6 +93,18 @@ class TaskService {
       return task;
    }
 
+   async getTaskAssignById(id) {
+      if (!mongoose.Types.ObjectId.isValid(id)) {
+         throw new ServiceError('DATA_NOT_EXIST');
+      }
+
+      const assignTask = await TaskRepository.findByAssignId(id);
+      if (!assignTask) {
+         throw new ServiceError('DATA_NOT_EXIST');
+      }
+      return assignTask;
+   }
+
    async getTaskList({ filters = {}, sortBy, sortOrder, pageNumber, recordsPerPage }) {
       const SORTABLE_FIELDS = ['createdAt', 'name'];
 
@@ -127,6 +139,33 @@ class TaskService {
       };
    }
 
+   async assignTaskList({ sortOrder, pageNumber, recordsPerPage }) {
+      const sortField = 'createdAt';
+
+      const orderBy = {
+         [sortField]: String(sortOrder).toLowerCase() === 'asc' ? 1 : -1
+      };
+
+      const condition = {};
+      const skip = (pageNumber - 1) * recordsPerPage;
+
+      const [tasks, total] = await Promise.all([
+         TaskRepository.getTaskAssiList({
+            condition,
+            orderBy,
+            skip,
+            recordsPerPage
+         }),
+         TaskRepository.countAssiTasks(condition)
+      ]);
+
+      return {
+         tasks,
+         total,
+         sortField
+      };
+   }
+
    async deleteCategory(id) {
       if (!mongoose.Types.ObjectId.isValid(id)) {
          throw new ServiceError('DATA_NOT_EXIST');
@@ -143,7 +182,7 @@ class TaskService {
       return true;
    }
 
-   async assignTask({ taskId, userIds, assignedBy }) {
+   async assignTask({ taskId, userId, assignedBy }) {
       const task = await TaskRepository.findById(taskId);
 
       if (!task) {
@@ -151,23 +190,15 @@ class TaskService {
       }
       console.log('Task ID:', taskId);
       console.log('Task found:', task);
-      const users = await UserRepository.findByIds(userIds);
+      const users = await UserRepository.findById(userId);
       if (!users) {
          throw new ServiceError('DATA_NOT_EXIST');
       }
-      console.log('User ID:', userIds);
+      console.log('User ID:', userId);
       console.log('User found:', users);
-      if (users.length !== userIds.length) {
-         throw new ServiceError('DATA_NOT_EXIST');
-      }
 
-      const assignmentData = userIds.map((userId) => ({
-         taskId,
-         userId,
-         assignedBy
-      }));
-      const assignments = await TaskRepository.createMany(assignmentData);
-      return assignmentData;
+      const assignments = await TaskRepository.createassignTask({ taskId, userId, assignedBy });
+      return assignments;
    }
 }
 

@@ -14,7 +14,7 @@ class CategoryService {
          throw new ServiceError('CATEGORY_ALREADY_EXISTS');
       }
 
-       if (main_category_id) {
+      if (main_category_id) {
          if (!mongoose.Types.ObjectId.isValid(main_category_id)) {
             throw new ServiceError('CATEGORY_NOT_FOUND');
          }
@@ -25,14 +25,10 @@ class CategoryService {
          }
       }
 
-      const uploadDir = path.join(process.cwd(), 'uploads', 'categories');
-
-      const imageUrl = image ? await uploadImage(image, uploadDir) : null;
-
       const category = await categoryRepository.create({
          name,
          description,
-         image: imageUrl,
+         image: image,
          main_category_id: main_category_id
       });
 

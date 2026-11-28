@@ -8,12 +8,10 @@ const taskAssiSchema = new Schema({
       ref: 'task',
       required: true
    },
-   userId: [
-      {
-         type: mongoose.Types.ObjectId,
-         ref: 'user'
-      }
-   ],
+   userId: {
+      type: mongoose.Types.ObjectId,
+      ref: 'user'
+   },
    status: { type: String, enum: Object.values(TASK_STATUS), default: TASK_STATUS.PENDING },
 
    assignedBy: {

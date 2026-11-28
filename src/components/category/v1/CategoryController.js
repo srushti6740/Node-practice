@@ -13,6 +13,7 @@ const {
    getSortBy
 } = require('../../../utils/helper');
 const categoryService = require('./CategoryService');
+const FileUploader = require('../../../services/fileUpload');
 
 class Controller {
    static async createCategory(req, res) {
@@ -20,7 +21,14 @@ class Controller {
          const { name, description } = req.body;
 
          const main_category_id = req.body.main_category_id?.trim() || null;
-         const image = req.files?.image || null;
+
+         let filePath = {};
+
+         if (req.files) {
+            const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
+
+            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType ,'categories');
+         }
 
          let category;
 
@@ -28,7 +36,7 @@ class Controller {
             category = await categoryService.createCategory({
                name,
                description,
-               image,
+               image: filePath?.image,
                main_category_id
             });
          } catch (error) {
