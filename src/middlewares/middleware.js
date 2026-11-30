@@ -52,6 +52,13 @@ class Middleware {
          if (!user.isActive) {
             throw new CustomError(['USER.IN_ACTIVE'], STATUS_CODES.UNAUTHORIZED);
          }
+          if (user.role !== USER_ROLE.ADMIN) {
+            throw new CustomError(
+                ['UNAUTHORIZED'],
+                STATUS_CODES.FORBIDDEN
+            );
+        }
+
 
          req.user = user;
          return next();

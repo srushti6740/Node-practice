@@ -39,8 +39,15 @@ class TaskRepository {
    countTasks(condition) {
       return TaskModel.countDocuments(condition);
    }
+
    getTaskAssiList({ condition, orderBy, skip, recordsPerPage }) {
-      return TaskassignModel.find(condition).sort(orderBy).skip(skip).limit(recordsPerPage).lean();
+      return TaskassignModel.aggregate([
+         { $match: condition },
+         { $sort: orderBy },
+         { $skip: skip },
+         { $limit: recordsPerPage },
+         ...this.assignmentLookupStages()
+      ]);
    }
 
    countAssiTasks(condition) {
@@ -62,42 +69,65 @@ class TaskRepository {
    //       .lean();
    // }
 
+   assignmentLookupStages() {
+      return [
+         {
+            $lookup: {
+               from: 'users',
+               localField: 'userId',
+               foreignField: '_id',
+               as: 'customer_info'
+            }
+         },
+         {
+            $unwind: {
+               path: '$customer_info',
+               preserveNullAndEmptyArrays: true
+            }
+         },
+         {
+            $lookup: {
+               from: 'tasks',
+               localField: 'taskId',
+               foreignField: '_id',
+               as: 'task_info'
+            }
+         },
+         {
+            $unwind: {
+               path: '$task_info',
+               preserveNullAndEmptyArrays: true
+            }
+         },
+         {
+            $lookup: {
+               from: 'users',
+               localField: 'assignedBy',
+               foreignField: '_id',
+               as: 'assign_info'
+            }
+         },
+         {
+            $unwind: {
+               path: '$assign_info',
+               preserveNullAndEmptyArrays: true
+            }
+         }
+      ];
+   }
+
    async findByAssignId(id) {
       const result = await TaskassignModel.aggregate([
          {
             $match: {
-               $_id: new mongoose.Types.ObjectId(id)
+               _id: new mongoose.Types.ObjectId(id)
             }
          },
-         {
-            $lookup: {
-               from: 'users',
-               localfields: 'userId',
-               forignfield: '_id',
-               as: 'customer_info',
-            }
-         },
-         { $unwind: '$customer_info' },
-         {
-            $lookup: {
-               from: 'task',
-               localfields: 'taskId',
-               forignfield: '_id',
-               as: 'task_info'
-            }
-         },
-         { $unwind: '$task_info' },
-         {
-            $lookup: {
-               from: 'users',
-               localfields: 'assignedBy',
-               forignfield: '_id',
-               as: 'assign_info'
-            }
-         },
-         { $unwind: '$task_info' }
+         ...this.assignmentLookupStages()
       ]);
+
+      return result[0] || null;
    }
 }
 
-module.exports = new TaskRepository();
+module.exports = new TaskRepository()
