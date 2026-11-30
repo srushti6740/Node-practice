@@ -13,9 +13,6 @@ const userSchema = new Schema(
       phone_number: { type: String },
       role: { type: String, enum: Object.values(USER_ROLE), default: USER_ROLE.USER },
       isActive: { type: Boolean, default: false },
-      otp: { type: String }, // hashed
-      attempts: { type: Number, default: 0 },
-      expiresAt: { type: Date, index: { expires: 0 } },
       isVerified: { type: Boolean, default: false },
       deletedAt: { type: Date, default: null }
    },

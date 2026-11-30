@@ -212,7 +212,7 @@ class Controller {
          return createResponse({
             res,
             status: STATUS_CODES.OK,
-            message: req.__('TASK.LIST.SUCCESS'),
+            message: req.__('TASK.ALIST.SUCCESS'),
             payload: { tasks },
             pager: {
                sortField,
@@ -248,7 +248,7 @@ class Controller {
          res,
          status: STATUS_CODES.OK,
          message: req.__('TASK.DETAIL.SUCCESS'),
-         payload:  taskassign 
+         payload: taskassign
       });
    }
 }

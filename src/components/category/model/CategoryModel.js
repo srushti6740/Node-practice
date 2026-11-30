@@ -10,7 +10,7 @@ const categorySchema = new Schema(
       },
       description: {
          type: String,
-         required: [true, 'Food Description is required!'],
+         required: [true, 'Description is required!'],
          trim: true
       },
       image: {

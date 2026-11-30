@@ -18,7 +18,7 @@ router.get('/detail', [authorizationMiddleware.isAdminAuthorized, validator.cate
    controller.categoryDetail(req, res)
 );
 
-router.get('/list', [authorizationMiddleware.isAdminAuthorized], (req, res) => controller.getCategoryList(req, res));
+router.get('/list', (req, res) => controller.getCategoryList(req, res));
 
 router.delete('/categoryDelete', [authorizationMiddleware.isAdminAuthorized, validator.categoryDetail], (req, res) =>
    controller.categoryDelete(req, res)

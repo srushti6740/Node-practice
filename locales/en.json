@@ -98,6 +98,9 @@
       "LIST": {
          "SUCCESS": "Task list retrieved successfully"
       },
+      "ALIST": {
+         "SUCCESS": "Assigned task list retrieved successfully"
+      },
       "UPDATE": {
          "SUCCESS": "Task updated successfully"
       },
@@ -105,9 +108,24 @@
          "SUCCESS": "Task deleted successfully"
       },
       "ASSIGN":{
-  "SUCCESS": "Task assigned successfully"
+         "SUCCESS": "Task assigned successfully"
       },
       "NOT_EXIST": "Task does not exist",
       "ALREADY_CREATED": "Task already exists"
+   },
+   "PLAN":{
+      "CREATE": {
+         "SUCCESS": "Plan created successfully"
+      },
+      "DETAIL": {
+         "SUCCESS": "Plan detail retrieved successfully"
+      },
+      "LIST": {
+         "SUCCESS": "Plan list retrieved successfully"
+      },
+      "UPDATE": {
+         "SUCCESS": "Plan updated successfully"
+      },
+      "NOT_EXIST": "Plan not exist"
    }
 }

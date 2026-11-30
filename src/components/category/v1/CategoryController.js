@@ -27,7 +27,7 @@ class Controller {
          if (req.files) {
             const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
 
-            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType ,'categories');
+            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'categories');
          }
 
          let category;
@@ -149,7 +149,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('CATEGORY.LIST.SUCCESS'),
-            payload: { category },
+            payload: { data: category },
             pager: { sortField, sortOrder, pageNumber, recordsPerPage, totalRecords: total }
          });
       } catch (error) {

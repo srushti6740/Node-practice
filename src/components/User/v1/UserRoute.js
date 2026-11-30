@@ -6,6 +6,7 @@ const authorizationMiddleware = require('../../../middlewares/middleware');
 const router = Router();
 
 // public
+router.post('/sendotp', (req, res) => controller.sensignupotp(req, res));
 router.post('/createUser', validator.createUser, (req, res) => controller.createUser(req, res));
 router.post('/verifyOTP', validator.verifyOTP, (req, res) => controller.verifyOTP(req, res));
 router.post('/login', validator.userLogin, (req, res) => controller.userLogin(req, res));
