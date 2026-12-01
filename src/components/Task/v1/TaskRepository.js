@@ -117,15 +117,14 @@ class TaskRepository {
             $project: {
                _id: 1,
                uid: '$customer_info._id',
-               first_name: '$customer_info.first_name',
-               last_name: '$customer_info.last_name',
+               username: '$customer_info.username',
                email: '$customer_info.email',
                tid: '$task_info._id',
                task: '$task_info.title',
                description: '$task_info.description',
                priority: '$task_info.priority',
                dueDate: '$task_info.dueDate',
-               assigner_name: '$assign_info.first_name',
+               assigner_name: '$assign_info.username',
                assigned_by: '$assign_info.role'
             }
          }

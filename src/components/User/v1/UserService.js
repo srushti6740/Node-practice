@@ -31,24 +31,16 @@ const withoutPassword = (user, token) => {
  * Business logic for User. Throws ServiceError, the controller maps it to an HTTP error.
  */
 class UserService {
-   async createUser({ first_name, last_name, email, password, phone_code, phone_number, role }) {
+   async sendOTP({ email }) {
       const existEmail = await userRepository.emailTaken(email);
       if (existEmail) {
          throw new ServiceError('EMAIL_ALREADY_EXISTS');
       }
 
-      const hashed = await bcrypt.hash(password, 10);
-
       const otp = generateOTP();
 
-      const user = await userRepository.create({
-         first_name,
-         last_name,
+      const sendotp = await userRepository.createOtp({
          email,
-         password: hashed,
-         phone_code,
-         phone_number,
-         role,
          otp: otp, // Store plain OTP
          expiresAt: getOtpExpire(OTP_VALID_MINUTES),
          isActive: false
@@ -56,7 +48,7 @@ class UserService {
 
       try {
          const html = otpTemplate
-            .replace(/{{USER_NAME}}/g, first_name || 'User')
+            .replace(/{{USER_NAME}}/g, email || 'User')
             .replace(/{{OTP}}/g, otp)
             .replace(/{{OTP_VALID_MINUTES}}/g, OTP_VALID_MINUTES);
 
@@ -66,7 +58,7 @@ class UserService {
             html
          });
       } catch (error) {
-         logger.error(__filename, 'createUser', '', 'Signup OTP mail could not be sent', error);
+         logger.error(__filename, 'sendOTP', '', 'Signup OTP mail could not be sent', error);
 
          // await userRepository.deleteById(user._id);
 
@@ -75,38 +67,79 @@ class UserService {
 
       return {
          message: 'STATUS_CODES.OK',
-         user: withoutPassword(user)
+         sendotp
+      };
+   }
+   async createUser({
+      username,
+      email,
+      password,
+      phone_code,
+      phone_number,
+      role,
+      categoryId,
+      subcategoryId,
+      planId,
+      shop_name
+   }) {
+      const existEmail = await userRepository.emailTaken(email);
+      if (existEmail) {
+         throw new ServiceError('EMAIL_ALREADY_EXISTS');
+      }
+      const hashed = await bcrypt.hash(password, 10);
+
+      const user = await userRepository.create({
+         username,
+         email,
+         password: hashed,
+         phone_code,
+         phone_number,
+         role
+      });
+
+      const user_service = await userRepository.createUserService({
+         userId: user?._id,
+         categoryId,
+         subcategoryId,
+         planId,
+         shop_name
+      });
+
+      return {
+         user: withoutPassword(user),
+         user_service
       };
    }
 
    async verifyOTP({ email, otp }) {
-      try {
-         const record = await userRepository.findOtp(email);
-         if (!record) {
-            throw new ServiceError('OTP_INVALID');
-         }
-         if (record.expiresAt < new Date()) {
-            await userRepository.deleteOtps(email);
-            throw new ServiceError('OTP_EXPIRED');
-         }
-         if (record.attempts >= MAX_OTP_ATTEMPTS) {
-            await userRepository.deleteOtps(email);
-            throw new ServiceError('OTP_ATTEMPTS_EXCEEDED');
-         }
-         if (record.otp !== otp) {
-            await userRepository.incrementOtpAttempts(record._id);
-            throw new ServiceError('OTP_INVALID');
-         }
+      const record = await userRepository.findOtp(email);
+      if (!record) {
+         throw new ServiceError('OTP_INVALID');
+      }
+      if (record?.isVerified) {
+         throw new ServiceError('OTP_ALREADY_VERIFIED');
+      }
+      if (record.expiresAt < new Date()) {
+         await userRepository.deleteOtps(email);
+         throw new ServiceError('OTP_EXPIRED');
+      }
+      if (record.attempts >= MAX_OTP_ATTEMPTS) {
+         await userRepository.deleteOtps(email);
+         throw new ServiceError('OTP_ATTEMPTS_EXCEEDED');
+      }
+      if (record.otp != otp) {
+         await userRepository.incrementOtpAttempts(record._id);
+         throw new ServiceError('OTP_INVALID');
+      }
 
-         const user = await userRepository.findUserByEmail(email);
-         if (!user) {
-            throw new ServiceError('DATA_NOT_EXIST');
-         }
+      const user = await userRepository.findOtpByEmail(email);
+      if (!user) {
+         throw new ServiceError('DATA_NOT_EXIST');
+      }
 
-         await userRepository.markOtpVerified(record._id);
-         const resetToken = createJWTTokenWithExpire({ _id: user._id, type: TOKEN_TYPE.RESET }, RESET_TOKEN_EXPIRES);
-         return { resetToken };
-      } catch (error) {}
+      await userRepository.markOtpVerified(record._id);
+      const resetToken = createJWTTokenWithExpire({ _id: user._id, type: TOKEN_TYPE.RESET }, RESET_TOKEN_EXPIRES);
+      return { resetToken };
    }
 
    async login({ email, password }) {
@@ -128,13 +161,13 @@ class UserService {
    }
 
    async getUserList({ filters = {}, sortBy, sortOrder, pageNumber, recordsPerPage }) {
-      const SORTABLE_FIELDS = ['createdAt', 'first_name', 'last_name', 'email'];
+      const SORTABLE_FIELDS = ['createdAt', 'username', 'last_name', 'email'];
       const sortField = SORTABLE_FIELDS.includes(sortBy) ? sortBy : 'createdAt';
       const orderBy = { [sortField]: String(sortOrder).toLowerCase() === 'asc' ? 1 : -1 };
 
       const condition = { deletedAt: null };
-      const FILTER_FIELDS = ['isActive', 'role', 'email', 'first_name', 'last_name'];
-      const REGEX_FILTERS = ['email', 'first_name', 'last_name'];
+      const FILTER_FIELDS = ['isActive', 'role', 'email', 'username', 'last_name'];
+      const REGEX_FILTERS = ['email', 'username', 'last_name'];
 
       for (const key of FILTER_FIELDS) {
          const value = filters[key];
@@ -166,7 +199,7 @@ class UserService {
 
    async updateUser({ id, data }) {
       const update = {};
-      ['first_name', 'last_name', 'phone_code', 'phone_number'].forEach((key) => {
+      ['username', 'phone_code', 'phone_number'].forEach((key) => {
          if (data[key] !== undefined) update[key] = data[key];
       });
 
@@ -210,7 +243,7 @@ class UserService {
 
       try {
          const html = otpTemplate
-            .replace(/{{USER_NAME}}/g, user.first_name || 'User')
+            .replace(/{{USER_NAME}}/g, user.username || 'User')
             .replace(/{{OTP}}/g, otp)
             .replace(/{{OTP_VALID_MINUTES}}/g, OTP_VALID_MINUTES);
 
@@ -275,6 +308,23 @@ class UserService {
       }
 
       return { token: createJWTTokenWithExpire({ _id: user._id, role: user.role }) };
+   }
+
+   async getUserProfile(userId) {
+      const user = await userRepository.findByIdUser(userId);
+      console.log('🚀 ~ UserService ~ getUserProfile ~ user:', user);
+
+      if (!user) {
+         throw new ServiceError('DATA_NOT_EXIST');
+      }
+
+      const shop = await userRepository.getdata(userId);
+      console.log('🚀 ~ UserService ~ getUserProfile ~ shop:', shop);
+
+      return {
+         user: withoutPassword(user),
+         shop
+      };
    }
 }
 

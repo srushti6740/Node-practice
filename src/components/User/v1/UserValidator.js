@@ -10,13 +10,11 @@ const finish = (errors, res, next) => {
 
 class Validator {
    static createUser(req, res, next) {
-      const { first_name, last_name, email, password } = req.body;
+      const { username, email, password } = req.body;
       const errors = {};
 
-      if (isEmpty(first_name)) {
-         errors.first_name = req.__('VALIDATIONS.required', 'First Name');
-      } else if (isEmpty(last_name)) {
-         errors.last_name = req.__('VALIDATIONS.required', 'Last Name');
+      if (isEmpty(username)) {
+         errors.username = req.__('VALIDATIONS.required', 'User Name');
       } else if (isEmpty(email)) {
          errors.email = req.__('VALIDATIONS.required', 'Email');
       } else if (!isEmail(email)) {
@@ -109,7 +107,7 @@ class Validator {
    static updateUser(req, res, next) {
       const data = req.body;
       const errors = {};
-      const fields = ['first_name', 'last_name', 'email', 'phone_code', 'phone_number'];
+      const fields = ['username', 'email', 'phone_code', 'phone_number'];
 
       if (!isObject(data)) {
          errors.body = req.__('VALIDATIONS.required', 'Update data');

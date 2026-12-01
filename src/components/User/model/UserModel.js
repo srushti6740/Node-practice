@@ -5,15 +5,14 @@ const { Schema } = mongoose;
 
 const userSchema = new Schema(
    {
-      first_name: { type: String, required: true, trim: true },
-      last_name: { type: String, required: true, trim: true },
+      username: { type: String, required: true, trim: true },
       email: { type: String, required: true, lowercase: true, trim: true },
       password: { type: String, required: true },
       phone_code: { type: String },
       phone_number: { type: String },
       role: { type: String, enum: Object.values(USER_ROLE), default: USER_ROLE.USER },
-      isActive: { type: Boolean, default: false },
-      isVerified: { type: Boolean, default: false },
+      isActive: { type: Boolean, default: true },
+      isVerified: { type: Boolean, default: true },
       deletedAt: { type: Date, default: null }
    },
    { timestamps: true }

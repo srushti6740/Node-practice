@@ -41,7 +41,8 @@
          "VERIFIED": "OTP verified successfully",
          "INVALID": "Invalid OTP",
          "EXPIRED": "OTP has expired, please request a new one",
-         "ATTEMPTS_EXCEEDED": "Too many wrong attempts, please request a new OTP"
+         "ATTEMPTS_EXCEEDED": "Too many wrong attempts, please request a new OTP",
+         "OTP_ALREADY_VERIFIED": "OTP already verified"
       },
    
       "CREATE": {
@@ -127,5 +128,10 @@
          "SUCCESS": "Plan updated successfully"
       },
       "NOT_EXIST": "Plan not exist"
+   },
+   "OTP":{
+       "CREATE": {
+         "SUCCESS": "OTP created successfully"
+      }
    }
 }

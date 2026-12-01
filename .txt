@@ -1,0 +1,33 @@
+// static async verifyOTP(req, res) {
+   //    try {
+   //       let data;
+   //       try {
+   //          data = await userService.verifyOTP({ email: req.body.email, otp: req.body.otp });
+   //       } catch (error) {
+   //          if (!(error instanceof ServiceError)) {
+   //             throw error;
+   //          }
+   //          switch (error.error) {
+   //             case 'DATA_NOT_EXIST':
+   //                throw new CustomError(['USER.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
+   //             case 'OTP_INVALID':
+   //                throw new CustomError(['USER.OTP.INVALID'], STATUS_CODES.BAD_REQUEST);
+   //             case 'OTP_EXPIRED':
+   //                throw new CustomError(['USER.OTP.EXPIRED'], STATUS_CODES.BAD_REQUEST);
+   //             case 'OTP_ATTEMPTS_EXCEEDED':
+   //                throw new CustomError(['USER.OTP.ATTEMPTS_EXCEEDED'], STATUS_CODES.TOO_MANY_REQUESTS);
+   //             default:
+   //                throw error;
+   //          }
+   //       }
+   //       return createResponse({
+   //          res,
+   //          status: STATUS_CODES.OK,
+   //          message: req.__('AUTH.OTP.VERIFIED'),
+   //          payload: data
+   //       });
+   //    } catch (error) {
+   //       logger.error(__filename, 'verifyOTP', req.custom.uuid, 'Error during verify otp', error);
+   //       handleHTTPError({ error, res });
+   //    }
+   // }

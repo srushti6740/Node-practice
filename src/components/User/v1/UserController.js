@@ -18,15 +18,87 @@ const {
 const userService = require('./UserService');
 
 class Controller {
+   static async sendOTP(req, res) {
+      try {
+         const { email } = req.body;
+         let otp;
+         try {
+            otp = await userService.sendOTP({ email });
+         } catch (error) {
+            if (!(error instanceof ServiceError)) {
+               throw error;
+            }
+            switch (error.error) {
+               case 'EMAIL_ALREADY_EXISTS':
+                  throw new CustomError(['USER.ALREADY_REGISTER'], STATUS_CODES.CONFLICT);
+               default:
+                  throw error;
+            }
+         }
 
-   
+         return createResponse({
+            res,
+            status: STATUS_CODES.OK,
+            message: req.__('OTP.CREATE.SUCCESS')
+         });
+      } catch (error) {
+         logger.error(__filename, 'createUser', req.custom.uuid, 'Error during create user', error);
+         handleHTTPError({ error, res });
+      }
+   }
 
    static async createUser(req, res) {
       try {
-         const { first_name, last_name, email, password, phone_code, phone_number, role } = req.body;
-         let user;
+         const {
+            username,
+            email,
+            password,
+            phone_code,
+            phone_number,
+            role,
+            otp,
+            categoryId,
+            subcategoryId,
+            planId,
+            shop_name
+         } = req.body;
+         let data;
          try {
-            user = await userService.createUser({ first_name, last_name, email, password, phone_code, phone_number, role });
+            data = await userService.verifyOTP({ email: req.body.email, otp: otp });
+         } catch (error) {
+            if (!(error instanceof ServiceError)) {
+               throw error;
+            }
+            switch (error.error) {
+               case 'OTP_ALREADY_VERIFIED':
+                  throw new CustomError(['USER.OTP.OTP_ALREADY_VERIFIED'], STATUS_CODES.BAD_REQUEST);
+               case 'DATA_NOT_EXIST':
+                  throw new CustomError(['USER.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
+               case 'OTP_INVALID':
+                  throw new CustomError(['USER.OTP.INVALID'], STATUS_CODES.BAD_REQUEST);
+               case 'OTP_EXPIRED':
+                  throw new CustomError(['USER.OTP.EXPIRED'], STATUS_CODES.BAD_REQUEST);
+               case 'OTP_ATTEMPTS_EXCEEDED':
+                  throw new CustomError(['USER.OTP.ATTEMPTS_EXCEEDED'], STATUS_CODES.TOO_MANY_REQUESTS);
+               default:
+                  throw error;
+            }
+         }
+
+         let user, user_service;
+         try {
+            user = await userService.createUser({
+               username,
+               email,
+               password,
+               phone_code,
+               phone_number,
+               role,
+               categoryId,
+               subcategoryId,
+               planId,
+               shop_name
+            });
          } catch (error) {
             if (!(error instanceof ServiceError)) {
                throw error;
@@ -43,44 +115,10 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('USER.CREATE.SUCCESS'),
-            payload: { user }
+            payload: { data: user }
          });
       } catch (error) {
          logger.error(__filename, 'createUser', req.custom.uuid, 'Error during create user', error);
-         handleHTTPError({ error, res });
-      }
-   }
-
-   static async verifyOTP(req, res) {
-      try {
-         let data;
-         try {
-            data = await userService.verifyOTP({ email: req.body.email, otp: req.body.otp });
-         } catch (error) {
-            if (!(error instanceof ServiceError)) {
-               throw error;
-            }
-            switch (error.error) {
-               case 'DATA_NOT_EXIST':
-                  throw new CustomError(['USER.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
-               case 'OTP_INVALID':
-                  throw new CustomError(['USER.OTP.INVALID'], STATUS_CODES.BAD_REQUEST);
-               case 'OTP_EXPIRED':
-                  throw new CustomError(['USER.OTP.EXPIRED'], STATUS_CODES.BAD_REQUEST);
-               case 'OTP_ATTEMPTS_EXCEEDED':
-                  throw new CustomError(['USER.OTP.ATTEMPTS_EXCEEDED'], STATUS_CODES.TOO_MANY_REQUESTS);
-               default:
-                  throw error;
-            }
-         }
-         return createResponse({
-            res,
-            status: STATUS_CODES.OK,
-            message: req.__('AUTH.OTP.VERIFIED'),
-            payload: data
-         });
-      } catch (error) {
-         logger.error(__filename, 'verifyOTP', req.custom.uuid, 'Error during verify otp', error);
          handleHTTPError({ error, res });
       }
    }
@@ -293,6 +331,23 @@ class Controller {
          return createResponse({ res, status: STATUS_CODES.OK, message: req.__('AUTH.FORGOT_PASSWORD.SUCCESS') });
       } catch (error) {
          logger.error(__filename, 'forgotPassword', req.custom.uuid, 'Error during forgot password', error);
+         handleHTTPError({ error, res });
+      }
+   }
+
+   static async userAllData(req, res) {
+      try {
+         const userId = req.user._id;
+         const data = await userService.getUserProfile(userId);
+
+         return createResponse({
+            res,
+            status: STATUS_CODES.OK,
+            message: req.__('USER.DETAIL.SUCCESS'),
+            payload: { data }
+         });
+      } catch (error) {
+         logger.error(__filename, 'userDetail', req.custom.uuid, 'Error during get user detail', error);
          handleHTTPError({ error, res });
       }
    }

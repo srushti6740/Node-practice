@@ -1,4 +1,6 @@
-const { userModel } = require('../model');
+const { userModel, otpModel } = require('../model');
+const userServiceModel = require('../model/UserServiceModel');
+const mongoose = require('mongoose');
 
 /**
  * Data access only. No business rules here.
@@ -7,6 +9,9 @@ class UserRepository {
    /** with password (needed for login) */
    findUserByEmail(email) {
       return userModel.findOne({ email: String(email) });
+   }
+   findOtpByEmail(email) {
+      return otpModel.findOne({ email: String(email) });
    }
 
    findByEmail(email) {
@@ -32,6 +37,14 @@ class UserRepository {
       return userModel.create(data);
    }
 
+   createUserService(data) {
+      return userServiceModel.create(data);
+   }
+
+   createOtp(data) {
+      return otpModel.create(data);
+   }
+
    async saveOtp({ email, otp, expiresAt }) {
       return userModel.findOneAndUpdate(
          { email: String(email).toLowerCase(), deletedAt: null },
@@ -41,22 +54,22 @@ class UserRepository {
    }
 
    findOtp(email) {
-      return userModel.findOne({ email: String(email).toLowerCase() });
+      return otpModel.findOne({ email: String(email).toLowerCase() });
    }
 
    incrementOtpAttempts(id) {
-      return userModel.updateOne({ _id: id }, { $inc: { attempts: 1 } });
+      return otpModel.updateOne({ _id: id }, { $inc: { attempts: 1 } });
    }
 
    markOtpVerified(id) {
-      return userModel.updateOne(
+      return otpModel.updateOne(
          { _id: id },
          { $set: { isActive: true, isVerified: true }, $unset: { otp: '', expiresAt: '' } }
       );
    }
 
    deleteOtps(email) {
-      return userModel.updateOne(
+      return otpModel.updateOne(
          { email: String(email).toLowerCase(), deletedAt: null },
          { $unset: { otp: '', expiresAt: '' }, $set: { isVerified: false, attempts: 0 } }
       );
@@ -102,7 +115,57 @@ class UserRepository {
          _id: { $in: ids },
          deletedAt: null
       });
-   }           
+   }
+   findByIdUser(userId) {
+      return userModel.findById(userId);
+   }
+   getdata(userId) {
+      return userServiceModel.aggregate([
+         {
+            $match: {
+               userId: new mongoose.Types.ObjectId(userId)
+            }
+         },
+         {
+            $lookup: {
+               from: 'categories',
+               localField: 'categoryId',
+               foreignField: '_id',
+               as: 'category' 
+            }
+         },
+         {
+            $unwind: {
+               path: '$category',
+               preserveNullAndEmptyArrays: true
+            }
+         },
+         {
+            $lookup: {
+               from: 'subcategories',
+               localField: 'subcategoryId',
+               foreignField: '_id',
+               as: 'subcategories'
+            }
+         },
+         {
+            $lookup: {
+               from: 'plans',
+               localField: 'planId',
+               foreignField: '_id',
+               as: 'plans'
+            }
+         },
+         {
+            $project: {
+               shop_name: 1,
+               category: 1,
+               subcategories: 1,
+               plans: 1
+            }
+         }
+      ]);
+   }
 }
 
 module.exports = new UserRepository();
