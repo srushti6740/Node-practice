@@ -11,7 +11,7 @@ router.post('/createUser', validator.createUser, (req, res) => controller.create
 // router.post('/verifyOTP', validator.verifyOTP, (req, res) => controller.verifyOTP(req, res));
 router.post('/login', validator.userLogin, (req, res) => controller.userLogin(req, res));
 router.post('/forgotPassword', validator.forgotPassword, (req, res) => controller.forgotPassword(req, res));
-router.post('/verifyPasswordOTP', validator.verifyOTP, (req, res) => controller.verifyOTP(req, res));
+router.post('/verifyPasswordOTP', validator.verifyOTP, (req, res) => controller.forgotverifyOTP(req, res));
 router.post('/resetPassword', validator.resetPassword, (req, res) => controller.resetPassword(req, res));
 router.post('/refreshToken', validator.refreshToken, (req, res) => controller.refreshToken(req, res));
 // authenticated
@@ -23,10 +23,11 @@ router.put('/updateUser', [authorizationMiddleware.isUserAuthorized, validator.u
 );
 
 // admin only
-router.get('/list', [authorizationMiddleware.isUserAuthorized], (req, res) => controller.getUserList(req, res));
+router.get('/list', [authorizationMiddleware.isAdminAuthorized], (req, res) => controller.getUserList(req, res));
 router.delete('/userDelete', [authorizationMiddleware.isUserAuthorized, validator.userDetail], (req, res) =>
    controller.userDelete(req, res)
 );
 router.get('/userAlldata', [authorizationMiddleware.isUserAuthorized], (req, res) => controller.userAllData(req, res));
+
 
 module.exports = router;

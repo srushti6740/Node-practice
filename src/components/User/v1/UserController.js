@@ -62,9 +62,9 @@ class Controller {
             planId,
             shop_name
          } = req.body;
-         let data;
+         let data1;
          try {
-            data = await userService.verifyOTP({ email: req.body.email, otp: otp });
+            data1 = await userService.verifyOTP({ email: req.body.email, otp: otp });
          } catch (error) {
             if (!(error instanceof ServiceError)) {
                throw error;
@@ -85,9 +85,9 @@ class Controller {
             }
          }
 
-         let user, user_service;
+         let data, user_service, token;
          try {
-            user = await userService.createUser({
+            data = await userService.createUser({
                username,
                email,
                password,
@@ -115,7 +115,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('USER.CREATE.SUCCESS'),
-            payload: { data: user }
+            payload: data
          });
       } catch (error) {
          logger.error(__filename, 'createUser', req.custom.uuid, 'Error during create user', error);
@@ -173,7 +173,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('USER.LIST.SUCCESS'),
-            payload: { users },
+            payload: { data: users },
             pager: { sortField, sortOrder, pageNumber, recordsPerPage, totalRecords: total }
          });
       } catch (error) {
@@ -202,7 +202,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('USER.DETAIL.SUCCESS'),
-            payload: { user }
+            payload: { data: user }
          });
       } catch (error) {
          logger.error(__filename, 'userDetail', req.custom.uuid, 'Error during get user detail', error);
@@ -335,6 +335,42 @@ class Controller {
       }
    }
 
+   static async forgotverifyOTP(req, res) {
+      try {
+         const { email, otp } = req.body;
+         let data;
+         try {
+            data = await userService.verifyOTP({ email, otp });
+            console.log('🚀 ~ Controller ~ forgotverifyOTP ~ data:', data);
+         } catch (error) {
+            if (!(error instanceof ServiceError)) {
+               throw error;
+            }
+            switch (error.error) {
+               case 'DATA_NOT_EXIST':
+                  throw new CustomError(['USER.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
+               case 'OTP_INVALID':
+                  throw new CustomError(['USER.OTP.INVALID'], STATUS_CODES.BAD_REQUEST);
+               case 'OTP_EXPIRED':
+                  throw new CustomError(['USER.OTP.EXPIRED'], STATUS_CODES.BAD_REQUEST);
+               case 'OTP_ATTEMPTS_EXCEEDED':
+                  throw new CustomError(['USER.OTP.ATTEMPTS_EXCEEDED'], STATUS_CODES.TOO_MANY_REQUESTS);
+               default:
+                  throw error;
+            }
+         }
+         return createResponse({
+            res,
+            status: STATUS_CODES.OK,
+            message: req.__('AUTH.OTP.VERIFIED'),
+            payload: data
+         });
+      } catch (error) {
+         logger.error(__filename, 'verifyOTP', req.custom.uuid, 'Error during verify otp', error);
+         handleHTTPError({ error, res });
+      }
+   }
+
    static async userAllData(req, res) {
       try {
          const userId = req.user._id;
@@ -344,7 +380,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('USER.DETAIL.SUCCESS'),
-            payload: { data }
+            payload: data
          });
       } catch (error) {
          logger.error(__filename, 'userDetail', req.custom.uuid, 'Error during get user detail', error);

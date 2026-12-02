@@ -96,7 +96,7 @@ class UserService {
          phone_number,
          role
       });
-
+      const token = createJWTTokenWithExpire({ _id: user._id, role: user.role });
       const user_service = await userRepository.createUserService({
          userId: user?._id,
          categoryId,
@@ -104,10 +104,12 @@ class UserService {
          planId,
          shop_name
       });
-
+      console.log('🚀 ~ UserService ~ createUser ~ user_service:', user_service);
+      const userdata = withoutPassword(user);
       return {
-         user: withoutPassword(user),
-         user_service
+         ...userdata.user,
+         token,
+         shop_name: user_service?.shop_name
       };
    }
 
@@ -320,9 +322,15 @@ class UserService {
 
       const shop = await userRepository.getdata(userId);
       console.log('🚀 ~ UserService ~ getUserProfile ~ shop:', shop);
-
+      const userdata = withoutPassword(user);
       return {
-         user: withoutPassword(user),
+         data: {
+            userId: user?._id,
+            username: user?.username,
+            email: user?.email,
+            phone_code: user?.phone_code,
+            phone_number: user?.phone_number
+         },
          shop
       };
    }

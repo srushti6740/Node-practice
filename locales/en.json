@@ -81,7 +81,7 @@
          "SUCCESS": "Category deleted successfully"
       },
       "NOT_EXIST": "Category does not exist",
-      "ALREADY_CREATED": "Category already exists"
+      "NAME_ALREADY_EXISTS": "Category name already exists"
    },
    "IMAGE":{
       "EXTENTION":"Only JPG, JPEG, PNG, WEBP and AVIF images are allowed",

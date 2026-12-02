@@ -60,7 +60,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('CATEGORY.CREATE.SUCCESS'),
-            payload: { category }
+            payload: { data: category }
          });
       } catch (error) {
          logger.error(__filename, 'createCategory', req.custom.uuid, 'Error during create category', error);
@@ -86,7 +86,7 @@ class Controller {
                case 'DATA_NOT_EXIST':
                   throw new CustomError(['CATEGORY.NOT_EXIST'], STATUS_CODES.NOT_FOUND);
                case 'NAME_ALREADY_EXISTS':
-                  throw new CustomError(['CATEGORY.ALREADY_EXIST'], STATUS_CODES.CONFLICT);
+                  throw new CustomError(['CATEGORY.NAME_ALREADY_EXISTS'], STATUS_CODES.CONFLICT);
                default:
                   throw error;
             }
@@ -95,7 +95,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('CATEGORY.UPDATE.SUCCESS'),
-            payload: { category }
+            payload: { data:category }
          });
       } catch (error) {
          logger.error(__filename, 'updateCategory', req.custom.uuid, 'Error during update category', error);
@@ -123,7 +123,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('CATEGORY.DETAIL.SUCCESS'),
-            payload: { category }
+            payload: { data: category }
          });
       } catch (error) {
          logger.error(__filename, 'categoryDetail', req.custom.uuid, 'Error during get category detail', error);

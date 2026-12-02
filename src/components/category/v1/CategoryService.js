@@ -32,10 +32,7 @@ class CategoryService {
          main_category_id: main_category_id
       });
 
-      return {
-         message: 'STATUS_CODES.OK',
-         category
-      };
+      return category;
    }
 
    async updateCategory({ id, data, file }) {

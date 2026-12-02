@@ -46,7 +46,7 @@ class UserRepository {
    }
 
    async saveOtp({ email, otp, expiresAt }) {
-      return userModel.findOneAndUpdate(
+      return otpModel.findOneAndUpdate(
          { email: String(email).toLowerCase(), deletedAt: null },
          { $set: { otp: String(otp), expiresAt, attempts: 0, isVerified: false } },
          { new: true }
@@ -131,7 +131,8 @@ class UserRepository {
                from: 'categories',
                localField: 'categoryId',
                foreignField: '_id',
-               as: 'category' 
+               as: 'category',
+               pipeline: [{ $project: { _id: 1, name: 1, description: 1, image: 1, main_category_id: 1 } }]
             }
          },
          {
@@ -142,10 +143,17 @@ class UserRepository {
          },
          {
             $lookup: {
-               from: 'subcategories',
+               from: 'categories',
                localField: 'subcategoryId',
                foreignField: '_id',
-               as: 'subcategories'
+               as: 'subcategories',
+               pipeline: [{ $project: { _id: 1, name: 1, description: 1, image: 1, main_category_id: 1 } }]
+            }
+         },
+         {
+            $unwind: {
+               path: '$subcategories',
+               preserveNullAndEmptyArrays: true
             }
          },
          {
@@ -153,7 +161,14 @@ class UserRepository {
                from: 'plans',
                localField: 'planId',
                foreignField: '_id',
-               as: 'plans'
+               as: 'plans',
+               pipeline: [{ $project: { _id: 1, name: 1, description: 1, price: 1, year: 1, category: 1 } }]
+            }
+         },
+         {
+            $unwind: {
+               path: '$plans',
+               preserveNullAndEmptyArrays: true
             }
          },
          {

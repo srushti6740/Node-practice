@@ -29,7 +29,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('PLAN.CREATE.SUCCESS'),
-            payload: { plan }
+            payload: { data: plan }
          });
       } catch (error) {
          if (error instanceof ServiceError) {
@@ -124,7 +124,7 @@ class Controller {
             res,
             status: STATUS_CODES.OK,
             message: req.__('PLAN.UPDATE.SUCCESS'),
-            payload: { plan }
+            payload: { data: plan }
          });
       } catch (error) {
          logger.error(__filename, 'updatePlan', req.custom.uuid, 'Error during update plan', error);
