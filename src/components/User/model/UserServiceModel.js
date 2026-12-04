@@ -22,6 +22,52 @@ const UserServiceSchema = new Schema(
       shop_name: {
          type: String,
          trim: true
+      },
+      logo:{
+         type: String
+      },
+      coverPhoto: {
+         type: String
+      },
+      map_link: {
+         type: String
+      },
+      contact: [{
+         label: String,
+         phoneno: String
+      }],
+      whatsapp: [{
+         label: String,
+         phoneno: String
+      }],
+      otheremail: [{
+         label: String,
+         type: String
+      }],
+      shop_address: {
+         type: String
+      },
+      website:{
+         type: String
+      },
+      socialmedia:[{
+         platformname: String,
+         link: String
+      }],
+      opening_hours: {
+   show: {
+      type: Boolean,
+      default: true
+   },
+   days: [{
+      day: String,
+      time: String,
+      closed: Boolean,
+      fulltime: Boolean
+   }]
+},
+      tagline:{
+         type: String
       }
    },
    { timestamps: true }

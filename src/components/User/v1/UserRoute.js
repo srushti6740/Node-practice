@@ -7,7 +7,7 @@ const router = Router();
 
 // public
 router.post('/sendotp', (req, res) => controller.sendOTP(req, res));
-router.post('/createUser', validator.createUser, (req, res) => controller.createUser(req, res));
+router.post('/createUser',  validator.createUser, (req, res) => controller.createUser(req, res));
 // router.post('/verifyOTP', validator.verifyOTP, (req, res) => controller.verifyOTP(req, res));
 router.post('/login', validator.userLogin, (req, res) => controller.userLogin(req, res));
 router.post('/forgotPassword', validator.forgotPassword, (req, res) => controller.forgotPassword(req, res));
@@ -29,5 +29,5 @@ router.delete('/userDelete', [authorizationMiddleware.isUserAuthorized, validato
 );
 router.get('/userAlldata', [authorizationMiddleware.isUserAuthorized], (req, res) => controller.userAllData(req, res));
 
-
+router.post('/addUserrinfo',  validator.createUser, (req, res) => controller.addUserlinfo(req, res));
 module.exports = router;

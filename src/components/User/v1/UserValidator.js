@@ -9,25 +9,31 @@ const finish = (errors, res, next) => {
 };
 
 class Validator {
-   static createUser(req, res, next) {
-      const { username, email, password } = req.body;
-      const errors = {};
+  static createUser(req, res, next) {
+    console.log("CONTENT TYPE:", req.headers['content-type']);
+    console.log("BODY:", req.body);
+    console.log("EMAIL:", req.body?.email);
 
-      if (isEmpty(username)) {
-         errors.username = req.__('VALIDATIONS.required', 'User Name');
-      } else if (isEmpty(email)) {
-         errors.email = req.__('VALIDATIONS.required', 'Email');
-      } else if (!isEmail(email)) {
-         errors.email = req.__('VALIDATIONS.invalid', 'Email');
-      } else if (isEmpty(password)) {
-         errors.password = req.__('VALIDATIONS.required', 'Password');
-      }
+    const { username, email, password } = req.body || {};
 
-      if (Object.keys(errors).length > 0) {
-         return createValidationResponse(res, errors);
-      }
-      next();
-   }
+    const errors = {};
+
+    if (isEmpty(username)) {
+        errors.username = req.__('VALIDATIONS.required', 'User Name');
+    } else if (isEmpty(email)) {
+        errors.email = req.__('VALIDATIONS.required', 'Email');
+    } else if (!isEmail(email)) {
+        errors.email = req.__('VALIDATIONS.invalid', 'Email');
+    } else if (isEmpty(password)) {
+        errors.password = req.__('VALIDATIONS.required', 'Password');
+    }
+
+    if (Object.keys(errors).length > 0) {
+        return createValidationResponse(res, errors);
+    }
+
+    next();
+}
 
    static verifyOTP(req, res, next) {
       const { email, otp } = req.body;

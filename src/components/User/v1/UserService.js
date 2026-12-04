@@ -104,7 +104,6 @@ class UserService {
          planId,
          shop_name
       });
-      console.log('🚀 ~ UserService ~ createUser ~ user_service:', user_service);
       const userdata = withoutPassword(user);
       return {
          ...userdata.user,

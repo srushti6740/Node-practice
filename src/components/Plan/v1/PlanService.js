@@ -1,10 +1,7 @@
-const { error } = require('firebase-functions/logger');
 const mongoose = require('mongoose');
 const CategoryRepository = require('../../category/v1/CategoryRepository');
 const PlanRepository = require('./PlanRepository');
-const fs = require('fs');
 const ServiceError = require('../../../utils/serviceError');
-const path = require('path');
 
 class planService {
    static async createPlan({ name, description, price, year, category }) {

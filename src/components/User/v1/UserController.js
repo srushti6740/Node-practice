@@ -2,6 +2,7 @@ const STATUS_CODES = require('http-status-codes');
 const CustomError = require('../../../utils/customError');
 const ServiceError = require('../../../utils/serviceError');
 const { logger } = require('../../../utils/logger');
+const FileUploader = require('../../../services/fileUpload');
 
 const {
    createResponse,
@@ -16,6 +17,7 @@ const {
    getSortOrder
 } = require('../../../utils/helper');
 const userService = require('./UserService');
+const { json } = require('body-parser');
 
 class Controller {
    static async sendOTP(req, res) {
@@ -49,22 +51,31 @@ class Controller {
 
    static async createUser(req, res) {
       try {
+         let filePath = {};
+
+         if (req.files) {
+            const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
+
+            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
+         }
          const {
-            username,
+
             email,
+            otp,
+            username,
             password,
             phone_code,
             phone_number,
-            role,
-            otp,
             categoryId,
             subcategoryId,
             planId,
             shop_name
+           
+
          } = req.body;
          let data1;
          try {
-            data1 = await userService.verifyOTP({ email: req.body.email, otp: otp });
+             data1 = await userService.verifyOTP({ email: req.body.email, otp: otp });
          } catch (error) {
             if (!(error instanceof ServiceError)) {
                throw error;
@@ -85,19 +96,95 @@ class Controller {
             }
          }
 
+         if (Array.isArray(contact)) return contact;
+
+         const parsed = JSON.parse(contact);
+         Array.isArray(parsed) ? parsed : [];
+
+
          let data, user_service, token;
          try {
             data = await userService.createUser({
-               username,
+
                email,
+               username,
                password,
                phone_code,
                phone_number,
-               role,
                categoryId,
                subcategoryId,
                planId,
                shop_name
+            });
+         } catch (error) {
+            if (!(error instanceof ServiceError)) {
+               throw error;
+            }
+            switch (error.error) {
+               case 'EMAIL_ALREADY_EXISTS':
+                  throw new CustomError(['USER.ALREADY_REGISTER'], STATUS_CODES.CONFLICT);
+               default:
+                  throw error;
+            }
+         }
+
+         return createResponse({
+            res,
+            status: STATUS_CODES.OK,
+            message: req.__('USER.CREATE.SUCCESS'),
+            payload: data
+         });
+      } catch (error) {
+         logger.error(__filename, 'createUser', req.custom.uuid, 'Error during create user', error);
+         handleHTTPError({ error, res });
+      }
+   }
+     static async addUserlinfo(req, res) {
+      try {
+         let filePath = {};
+
+         if (req.files) {
+            const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
+
+            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
+         }
+         const {
+
+            map_link,
+            contact,
+            whatsapp,
+            otheremail,
+            shop_address,
+            website,
+            socialmedia,
+            opening_hours,
+            tagline
+
+         } = req.body;
+         let data1;
+   
+
+         if (Array.isArray(contact)) return contact;
+
+         const parsed = JSON.parse(contact);
+         Array.isArray(parsed) ? parsed : [];
+
+
+         let data, user_service, token;
+         try {
+            data = await userService.createUserinfo({
+
+               shop_name,
+               logo: filePath?.logo,
+               map_link,
+               contact: parsed,
+               whatsapp: JSON.parse(whatsapp),
+               otheremail: JSON.parse(otheremail),
+               shop_address,
+               website,
+               socialmedia,
+               opening_hours,
+               tagline
             });
          } catch (error) {
             if (!(error instanceof ServiceError)) {
