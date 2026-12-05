@@ -49,6 +49,27 @@ const PRIORITE = {
    HIGH: 'high'
 };
 
+const VISITOR_FORM = {
+  ENQUIRY_FORM : 'Enquiry form',
+  CUSTOMER_REVIEWS_ON_CARD: 'Customer reviews on the card',
+  APPOINTMENT_BOOKING : 'Appointment booking'
+}
+
+const PAYMENT_TYPE = {
+   UPI : "upi",
+   BANK : "bank"
+}
+
+const CARD_TYPE = {
+   PRIMARY_INFO : "primary_info",
+   PRODUCT : "product",
+   MEDIA : "media",
+   PAYMENT : "paymewnt",
+   ABOUT : "about",
+   REVIEWS : "reviews"
+
+}
+
 const OTP_VALID_MINUTES = 10;
 const MAX_OTP_ATTEMPTS = 5;
 const RESET_TOKEN_EXPIRES = '15m';
@@ -68,6 +89,8 @@ module.exports = {
    USER_ROLE,
    TASK_STATUS,
    PRIORITE,
+   VISITOR_FORM,
+   PAYMENT_TYPE,
    OTP_VALID_MINUTES,
    MAX_OTP_ATTEMPTS,
    RESET_TOKEN_EXPIRES,

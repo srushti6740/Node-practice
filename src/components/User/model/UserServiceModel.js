@@ -41,8 +41,12 @@ const UserServiceSchema = new Schema(
          phoneno: String
       }],
       otheremail: [{
-         label: String,
+      label: {
          type: String
+      },
+      type: {
+         type: String
+      }
       }],
       shop_address: {
          type: String
@@ -55,17 +59,17 @@ const UserServiceSchema = new Schema(
          link: String
       }],
       opening_hours: {
-   show: {
-      type: Boolean,
-      default: true
-   },
-   days: [{
-      day: String,
-      time: String,
-      closed: Boolean,
-      fulltime: Boolean
-   }]
-},
+         show: {
+            type: Boolean,
+            default: true
+         },
+         days: [{
+            day: String,
+            time: String,
+            closed: Boolean,
+            fulltime: Boolean
+         }]
+      },
       tagline:{
          type: String
       }

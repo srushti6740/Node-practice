@@ -29,5 +29,4 @@ router.delete('/userDelete', [authorizationMiddleware.isUserAuthorized, validato
 );
 router.get('/userAlldata', [authorizationMiddleware.isUserAuthorized], (req, res) => controller.userAllData(req, res));
 
-router.post('/addUserrinfo',  validator.createUser, (req, res) => controller.addUserlinfo(req, res));
 module.exports = router;
