@@ -16,7 +16,6 @@ const ReviewSchema = new Schema({
     google_review_link: {
         type: String
     },
-
     google_place_id: {
         type: String
     }

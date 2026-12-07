@@ -24,7 +24,7 @@ const uploadImage = async (image, uploadDir) => {
    }
 
    const imageName = `${Date.now()}-${Math.round(Math.random() * 1e9)}${extension}`;
-x
+
    const uploadPath = path.join(uploadDir, imageName);
 
    await image.mv(uploadPath);

@@ -133,5 +133,14 @@
        "CREATE": {
          "SUCCESS": "OTP created successfully"
       }
+   },
+   "CARD":{
+      "EDIT": {
+         "SUCCESS": "Card Updated successfully"
+      },
+      "DETAIL": {
+         "SUCCESS": "Card detail retrieved successfully"
+      },
+      "NOT_EXIST": "Card does not exist"
    }
 }

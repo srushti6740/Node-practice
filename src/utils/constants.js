@@ -66,7 +66,8 @@ const CARD_TYPE = {
    MEDIA : "media",
    PAYMENT : "paymewnt",
    ABOUT : "about",
-   REVIEWS : "reviews"
+   REVIEWS : "reviews",
+   POPUP : "popup"
 
 }
 
@@ -91,6 +92,7 @@ module.exports = {
    PRIORITE,
    VISITOR_FORM,
    PAYMENT_TYPE,
+   CARD_TYPE,
    OTP_VALID_MINUTES,
    MAX_OTP_ATTEMPTS,
    RESET_TOKEN_EXPIRES,

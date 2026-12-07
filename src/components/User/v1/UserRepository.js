@@ -173,14 +173,16 @@ class UserRepository {
          },
          {
             $project: {
-               shop_name: 1,
-               category: 1,
-               subcategories: 1,
-               plans: 1
+                _id: 1,
+                shop_name: 1,
+                categoryId: 1,
+                subcategoryId: 1,
+                planId: 1
             }
          }
       ]);
    }
+   
 }
 
 module.exports = new UserRepository();

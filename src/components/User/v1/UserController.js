@@ -59,7 +59,6 @@ class Controller {
             filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
          }
          const {
-
             email,
             otp,
             username,
@@ -70,12 +69,12 @@ class Controller {
             subcategoryId,
             planId,
             shop_name
-           
+
 
          } = req.body;
          let data1;
          try {
-             data1 = await userService.verifyOTP({ email: req.body.email, otp: otp });
+            data1 = await userService.verifyOTP({ email: req.body.email, otp: otp });
          } catch (error) {
             if (!(error instanceof ServiceError)) {
                throw error;
@@ -96,17 +95,11 @@ class Controller {
             }
          }
 
-         if (Array.isArray(contact)) return contact;
-
-         const parsed = JSON.parse(contact);
-         Array.isArray(parsed) ? parsed : [];
-
 
          let data, user_service, token;
          try {
             data = await userService.createUser({
-
-               email,
+              email,
                username,
                password,
                phone_code,
@@ -139,7 +132,7 @@ class Controller {
          handleHTTPError({ error, res });
       }
    }
-     
+
 
    static async userLogin(req, res) {
       try {
@@ -359,7 +352,7 @@ class Controller {
          let data;
          try {
             data = await userService.verifyOTP({ email, otp });
-            console.log('🚀 ~ Controller ~ forgotverifyOTP ~ data:', data);
+
          } catch (error) {
             if (!(error instanceof ServiceError)) {
                throw error;

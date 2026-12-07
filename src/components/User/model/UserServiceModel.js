@@ -23,7 +23,16 @@ const UserServiceSchema = new Schema(
          type: String,
          trim: true
       },
-      logo:{
+      logo: {
+         type: String
+      },
+      what_you_do: {
+         type: String
+      },
+      owner_designation: {
+         type: String
+      },
+      one_line_about_you: {
          type: String
       },
       coverPhoto: {
@@ -41,20 +50,20 @@ const UserServiceSchema = new Schema(
          phoneno: String
       }],
       otheremail: [{
-      label: {
-         type: String
-      },
-      type: {
-         type: String
-      }
+         label: {
+            type: String
+         },
+         type: {
+            type: String
+         }
       }],
       shop_address: {
          type: String
       },
-      website:{
+      website: {
          type: String
       },
-      socialmedia:[{
+      socialmedia: [{
          platformname: String,
          link: String
       }],
@@ -70,7 +79,7 @@ const UserServiceSchema = new Schema(
             fulltime: Boolean
          }]
       },
-      tagline:{
+      tagline: {
          type: String
       }
    },

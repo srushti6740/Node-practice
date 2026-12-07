@@ -9,8 +9,6 @@ class TaskService {
 
       const existTask = await TaskRepository.findByTitle(title);
 
-      console.log('Existing task:', existTask);
-
       // Throw error only when task already exists
       if (existTask) {
          throw new ServiceError('TASK_ALREADY_EXISTS');
@@ -188,14 +186,12 @@ class TaskService {
       if (!task) {
          throw new ServiceError('DATA_NOT_EXIST');
       }
-      console.log('Task ID:', taskId);
-      console.log('Task found:', task);
+ 
       const users = await UserRepository.findById(userId);
       if (!users) {
          throw new ServiceError('DATA_NOT_EXIST');
       }
-      console.log('User ID:', userId);
-      console.log('User found:', users);
+   
 
       const assignments = await TaskRepository.createassignTask({ taskId, userId, assignedBy });
       return assignments;

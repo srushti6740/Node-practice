@@ -10,11 +10,7 @@ const finish = (errors, res, next) => {
 
 class Validator {
   static createUser(req, res, next) {
-    console.log("CONTENT TYPE:", req.headers['content-type']);
-    console.log("BODY:", req.body);
-    console.log("EMAIL:", req.body?.email);
-
-    const { username, email, password } = req.body || {};
+   const { username, email, password } = req.body || {};
 
     const errors = {};
 

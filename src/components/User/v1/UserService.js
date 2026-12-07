@@ -313,24 +313,22 @@ class UserService {
 
    async getUserProfile(userId) {
       const user = await userRepository.findByIdUser(userId);
-      console.log('🚀 ~ UserService ~ getUserProfile ~ user:', user);
-
+      
       if (!user) {
          throw new ServiceError('DATA_NOT_EXIST');
       }
 
       const shop = await userRepository.getdata(userId);
-      console.log('🚀 ~ UserService ~ getUserProfile ~ shop:', shop);
-      const userdata = withoutPassword(user);
+
       return {
-         data: {
+       
             userId: user?._id,
             username: user?.username,
             email: user?.email,
             phone_code: user?.phone_code,
-            phone_number: user?.phone_number
-         },
-         shop
+            phone_number: user?.phone_number,
+            shop,
+            shop_name: shop?.shop_name
       };
    }
 }

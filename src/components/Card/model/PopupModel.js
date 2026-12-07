@@ -9,7 +9,7 @@ const PopupSchema = new Schema({
         ref: 'userservice'
     },
     show: {
-        type: Boolean
+        type: Boolean,
     },
     popup_title: {
         type: String
