@@ -106,11 +106,11 @@ async getUserInfoById(id) {
         );
     }
 
-    async editAbout({ id, what_you_do, owner_designation, one_line_about_you, logo, heading, business_type, description, services, why_choose_us, year_started }) {
+    async editAbout({ id, what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }) {
         const updateData = { id, what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }
-        if (logo !== undefined && logo !== null && logo !== '') {
-            updateData.logo = logo;
-        }
+        // if (logo !== undefined && logo !== null && logo !== '') {
+        //     updateData.logo = logo;
+        // }
         Object.keys(updateData).forEach(element => {
             if (updateData[element] === undefined) {
                 delete updateData[element];
@@ -209,6 +209,23 @@ async getUserInfoById(id) {
                 upsert: true
             }
         )
+    }
+
+    async getMediaById({id, caption, media_link, title, is_document, is_video, is_gallery}) {
+        const updateData = { caption, media_link, title, is_document, is_video, is_gallery }
+
+        return await MediaModel.findOneAndUpdate({
+            userServiceId: new mongoose.Types.ObjectId(id)
+        },
+        {
+            $set: updateData,
+            $setOnInsert: { userServiceId: new mongoose.Types.ObjectId(id) }
+        },
+        {
+            new: true,
+            runValidators: true,
+            upsert: true
+        })
     }
 
     async getAboutById(id) {

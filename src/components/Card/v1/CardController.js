@@ -4,56 +4,36 @@ const ServiceError = require('../../../utils/serviceError');
 const { logger } = require('../../../utils/logger');
 const mongoose = require('mongoose');
 
-const {
-   createResponse,
-   handleHTTPError
-} = require('../../../utils/helper');
+const { createResponse, handleHTTPError } = require('../../../utils/helper');
 const cardService = require('./CardService');
 const { json } = require('body-parser');
 const FileUploader = require('../../../services/fileUpload');
 const CardRepository = require('./CardRepository');
 
-
-
 class Controller {
    static async editcardinfo(req, res) {
       try {
-       
          const { id } = req.query;
 
          if (!mongoose.Types.ObjectId.isValid(id)) {
-            throw new CustomError(
-               ['USER.INVALID_INPUT'],
-               STATUS_CODES.BAD_REQUEST
-            );
+            throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
          }
          let filePath = {};
-let filePath1 = {};
+         let filePath1 = {};
 
-const allowedFileType = [
-    'application/pdf',
-    'image/jpeg',
-    'image/png',
-    'image/svg+xml'
-];
+         const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
 
-if (req.files?.logo) {
-    filePath = await FileUploader.multipleUploadFile(
-        req,
-        res,
-        allowedFileType,
-        'logo'
-    );
-}
+         if (req.files?.logo) {
+            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
+         }
 
-if (req.files?.image) {
-    filePath1 = await FileUploader.multipleUploadFile(
-        req,
-        res,
-        allowedFileType,
-        'products'
-    );
-}
+         if (req.files?.image) {
+            filePath1 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'products');
+         }
+
+         if (req.files?.media) {
+            filePath1 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'media');
+         }
          const {
             type,
             what_you_do,
@@ -98,7 +78,6 @@ if (req.files?.image) {
             button_link,
             show_from_date,
             show_until_date
-
          } = req.body;
          let data;
 
@@ -173,7 +152,6 @@ if (req.files?.image) {
          logger.error(__filename, 'editcardinfo', req.custom.uuid, 'Error during edit card info', error);
          return handleHTTPError({ error, res });
       }
-
    }
 
    static async cardDetails(req, res) {
@@ -203,7 +181,6 @@ if (req.files?.image) {
          handleHTTPError({ error, res });
       }
    }
-
 }
 
 module.exports = Controller;
