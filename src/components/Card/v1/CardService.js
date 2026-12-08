@@ -159,15 +159,13 @@ class CardService {
         }
         else if (type == CARD_TYPE.PRODUCT) {
              const existingProduct = await CardRepository.getProductInfoById(id);
-             console.log(existingProduct);
-
-            if (!existingProduct) {
-                throw new ServiceError('DATA_NOT_EXIST');
-            }
-            let updateImage = existingProduct.image;
+             let updateImage;
 
             // Only replace image, new image is uploaded
-            if (image && image !== existingProduct.image) {
+            if (existingProduct && existingProduct.image) {
+                updateImage = existingProduct.image;
+            }
+            if (image && image !== updateImage) {
                 updateImage = image;
             }
             const product = await CardRepository.editProduct({
@@ -181,7 +179,7 @@ class CardService {
                 short_description,
                 show
             });
-            if(product && image && image !== existingProduct.image && existingProduct.image){
+            if(product && image && existingProduct?.image && image !== existingProduct.image){
                 await deleteImage(existingProduct.image);
             }
             return product;
@@ -213,9 +211,7 @@ class CardService {
             return popup;
         }
 
-        if (!user_service) {
-            throw new ServiceError('DATA_NOT_EXIST');
-        } 
+        throw new ServiceError('DATA_NOT_EXIST');
     }
 
     async findByIdType(id, type) {

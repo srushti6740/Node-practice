@@ -185,7 +185,7 @@ async getUserInfoById(id) {
     }
 
     async editProduct({ id, section_title, image, price, name, link, category, short_description, show }) {
-        const updateData = { id, section_title, image, price, name, link, category, short_description, show }
+             const updateData = { section_title, image, price, name, link, category, short_description, show }
 
         Object.keys(updateData).forEach(key => {
             if (updateData[key] === undefined) {
@@ -193,12 +193,15 @@ async getUserInfoById(id) {
             }
         })
 
+        const userServiceId = new mongoose.Types.ObjectId(id);
+
         return await ProductModel.findOneAndUpdate(
             {
-                userServiceId: new mongoose.Types.ObjectId(id)
+                userServiceId
             },
             {
-                $set: updateData
+                $set: updateData,
+                $setOnInsert: { userServiceId }
             },
             {
                 new: true,

@@ -18,7 +18,7 @@ const CardRepository = require('./CardRepository');
 class Controller {
    static async editcardinfo(req, res) {
       try {
-         let filePath, filePath1 = {};
+       
          const { id } = req.query;
 
          if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -27,12 +27,33 @@ class Controller {
                STATUS_CODES.BAD_REQUEST
             );
          }
-         if (req.files) {
-            const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
+         let filePath = {};
+let filePath1 = {};
 
-            filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
-            filePath1 = await FileUploader.multipleUploadFile(req, res, allowedFileType, '   ');
-         }
+const allowedFileType = [
+    'application/pdf',
+    'image/jpeg',
+    'image/png',
+    'image/svg+xml'
+];
+
+if (req.files?.logo) {
+    filePath = await FileUploader.multipleUploadFile(
+        req,
+        res,
+        allowedFileType,
+        'logo'
+    );
+}
+
+if (req.files?.image) {
+    filePath1 = await FileUploader.multipleUploadFile(
+        req,
+        res,
+        allowedFileType,
+        'products'
+    );
+}
          const {
             type,
             what_you_do,
