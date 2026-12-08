@@ -251,11 +251,7 @@ class CardService {
         throw new ServiceError('DATA_NOT_EXIST');
     }
 
-    // Aggregate returns an array
-    if (type === CARD_TYPE.PRIMARY_INFO) {
-        result = result[0] || null;
-    }
-
+  
     if (!result) {
         throw new ServiceError('DATA_NOT_EXIST');
     }

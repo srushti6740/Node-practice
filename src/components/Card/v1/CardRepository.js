@@ -11,9 +11,8 @@ const ProductModel = require('../model/ProductModel');
 
 class CardRepository {
 
-   async getUserInfoById(id) {
 
-    console.log("Searching UserService ID:", id);
+async getUserInfoById(id) {
 
     const result = await userServiceModel.aggregate([
         {
@@ -23,58 +22,62 @@ class CardRepository {
         },
         {
             $lookup: {
-                from: 'categories',
-                localField: 'categoryId',
-                foreignField: '_id',
-                pipeline: [
-                    {
-                        $project: {
-                            _id: 1,
-                            name: 1
-                        }
-                    }
-                ],
-                as: 'category'
+                from: "categories",
+                localField: "categoryId",
+                foreignField: "_id",
+                as: "categoryData"
             }
         },
         {
             $lookup: {
-                from: 'categories',
-                localField: 'subcategoryId',
-                foreignField: '_id',
-                pipeline: [
-                    {
-                        $project: {
-                            _id: 1,
-                            name: 1
-                        }
-                    }
-                ],
-                as: 'subcategories'
+                from: "categories",
+                localField: "subcategoryId",
+                foreignField: "_id",
+                as: "subcategoryData"
             }
         },
         {
             $lookup: {
-                from: 'plans',
-                localField: 'planId',
-                foreignField: '_id',
-                pipeline: [
-                    {
-                        $project: {
-                            _id: 1,
-                            name: 1
-                        }
-                    }
-                ],
-                as: 'plans'
+                from: "plans",
+                localField: "planId",
+                foreignField: "_id",
+                as: "planData"
+            }
+        },
+        {
+            $addFields: {
+                categoryName: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$categoryData.name", 0] },
+                        null
+                    ]
+                },
+                subcategoryName: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$subcategoryData.name", 0] },
+                        null
+                    ]
+                },
+                planName: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$planData.name", 0] },
+                        null
+                    ]
+                }
+            }
+        },
+        {
+            $project: {
+                categoryData: 0,
+                subcategoryData: 0,
+                planData: 0
             }
         }
     ]);
 
-    console.log("UserService result:", result);
-    console.log("Collection name:", userServiceModel.collection.name);
+    console.log("FINAL CARD DATA:", JSON.stringify(result, null, 2));
 
-    return result;
+    return result[0] || null;
 }
 
     async editUserInfo({ id, what_you_do, owner_designation, one_line_about_you, logo, map_link, contact, whatsapp, otheremail, shop_address, website, socialmedia, opening_hours, tagline }) {
@@ -203,10 +206,6 @@ class CardRepository {
                 upsert: true
             }
         )
-    }
-
-    async getUserInfoById(id) {
-        return await userServiceModel.findById(id);
     }
 
     async getAboutById(id) {
