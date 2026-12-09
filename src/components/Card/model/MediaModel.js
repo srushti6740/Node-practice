@@ -10,6 +10,9 @@ const MediaSchema = new Schema({
     photo: {
         type: String
     },
+    document:{
+        type: String
+    },
     caption: {
         type: String
     },

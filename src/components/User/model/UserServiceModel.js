@@ -63,10 +63,10 @@ const UserServiceSchema = new Schema(
       website: {
          type: String
       },
-      socialmedia: [{
-         platformname: String,
-         link: String
-      }],
+      socialmedia: {
+         type: Object,
+         default: {}
+      },
       opening_hours: {
          show: {
             type: Boolean,

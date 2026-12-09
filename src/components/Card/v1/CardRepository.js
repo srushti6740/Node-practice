@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const { userServiceModel } = require('../../User/model');
-const { aboutModel, reviewModel } = require('../model');
+const { aboutModel, reviewModel, paymentModel } = require('../model');
 const ReviewsModel = require('../model/ReviewsModel');
 const { CARD_TYPE } = require('../../../utils/constants');
 const AboutModel = require('../model/AboutModel');
@@ -12,12 +12,20 @@ const ProductModel = require('../model/ProductModel');
 class CardRepository {
 
 
-async getUserInfoById(id) {
+    async getUserInfoById(id) {
 
     const result = await userServiceModel.aggregate([
         {
             $match: {
                 _id: new mongoose.Types.ObjectId(id)
+            }
+        },
+        {
+            $lookup: {
+                from: "users",
+                localField: "userId",
+                foreignField: "_id",
+                as: "userData"
             }
         },
         {
@@ -46,6 +54,24 @@ async getUserInfoById(id) {
         },
         {
             $addFields: {
+                name: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$userData.name", 0] },
+                        null
+                    ]
+                },
+                email: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$userData.email", 0] },
+                        null
+                    ]
+                },
+                phone_number: {
+                    $ifNull: [
+                        { $arrayElemAt: ["$userData.phone_number", 0] },
+                        null
+                    ]
+                },
                 categoryName: {
                     $ifNull: [
                         { $arrayElemAt: ["$categoryData.name", 0] },
@@ -68,6 +94,7 @@ async getUserInfoById(id) {
         },
         {
             $project: {
+                userData: 0,
                 categoryData: 0,
                 subcategoryData: 0,
                 planData: 0
@@ -75,14 +102,12 @@ async getUserInfoById(id) {
         }
     ]);
 
-    console.log("FINAL CARD DATA:", JSON.stringify(result, null, 2));
-
     return result[0] || null;
 }
 
-    async editUserInfo({ id, what_you_do, owner_designation, one_line_about_you, logo, map_link, contact, whatsapp, otheremail, shop_address, website, socialmedia, opening_hours, tagline }) {
+    async editUserInfo({ id, what_you_do, owner_designation, one_line_about_you, logo, map_link, contact, whatsapp, otheremail, shop_address, shop_name, website, socialmedia, opening_hours, tagline }) {
         const updateData = {
-            id, what_you_do, owner_designation, one_line_about_you, logo, owner_designation, one_line_about_you, map_link, contact, whatsapp, otheremail, shop_address, website, socialmedia, opening_hours, tagline
+            id, what_you_do, owner_designation, one_line_about_you, logo, owner_designation, one_line_about_you, map_link, contact, whatsapp, otheremail, shop_address, shop_name, website, socialmedia, opening_hours, tagline
         };
 
 
@@ -92,7 +117,7 @@ async getUserInfoById(id) {
             }
         });
 
-        return await userServiceModel.findOneAndUpdate(
+        const user = await userServiceModel.findOneAndUpdate(
             {
                 _id: new mongoose.Types.ObjectId(id)
             },
@@ -104,6 +129,39 @@ async getUserInfoById(id) {
                 runValidators: true
             }
         );
+        const result = await userServiceModel.aggregate([
+            {
+                $match: {
+                    _id: new mongoose.Types.ObjectId(id)
+                }
+            },
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "userId",
+                    foreignField: "_id",
+                    as: "userData"
+
+                }
+            },
+            {
+                $unwind: {
+                    path: "$userData",
+                    preserveNullAndEmptyArrays: true
+                }
+            },
+            {
+                $project: {
+                    _id: 1,
+                    userId: 1,
+                    phone_number: "$userData.phone_number",
+                    email: "$userData.email",
+                    user: { $literal: user }
+                }
+            }
+
+        ]);
+        return result[0];
     }
 
     async editAbout({ id, what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }) {
@@ -128,7 +186,9 @@ async getUserInfoById(id) {
                 runValidators: true,
                 upsert: true
             }
-        )
+        );
+
+
     }
 
     async editReview({ id, star_rating, Number_of_reviews, google_review_link, google_place_id }) {
@@ -185,7 +245,7 @@ async getUserInfoById(id) {
     }
 
     async editProduct({ id, section_title, image, price, name, link, category, short_description, show }) {
-             const updateData = { section_title, image, price, name, link, category, short_description, show }
+        const updateData = { section_title, image, price, name, link, category, short_description, show }
 
         Object.keys(updateData).forEach(key => {
             if (updateData[key] === undefined) {
@@ -211,21 +271,48 @@ async getUserInfoById(id) {
         )
     }
 
-    async getMediaById({id, caption, media_link, title, is_document, is_video, is_gallery}) {
-        const updateData = { caption, media_link, title, is_document, is_video, is_gallery }
-
+    async editMedia({ id, caption, photo, document, media_link, title, is_document, is_video, is_gallery }) {
+        const updateData = { caption, photo, document, media_link, title, is_document, is_video, is_gallery }
+        Object.keys(updateData).forEach(key => {
+            if (updateData[key] === undefined) {
+                delete updateData[key];
+            }
+        })
         return await MediaModel.findOneAndUpdate({
             userServiceId: new mongoose.Types.ObjectId(id)
         },
-        {
-            $set: updateData,
-            $setOnInsert: { userServiceId: new mongoose.Types.ObjectId(id) }
-        },
-        {
-            new: true,
-            runValidators: true,
-            upsert: true
+            {
+                $set: updateData,
+                $setOnInsert: { userServiceId: new mongoose.Types.ObjectId(id) }
+            },
+            {
+                new: true,
+                runValidators: true,
+                upsert: true
+            })
+    }
+
+    async editPayment({ id, payment_type, upi_id, qr_image, payment_link, bank_name, acc_holder, acc_number, ifsc, gst_number, pan, payment_note }) {
+        const updateData = { payment_type, upi_id, qr_image, payment_link, bank_name, acc_holder, acc_number, ifsc, gst_number, pan, payment_note }
+
+        Object.keys(updateData).forEach(key => {
+            if(updateData[key] === undefined){
+                delete updateData[key];
+            }
         })
+
+        return await paymentModel.findOneAndUpdate(
+            {
+                userServiceId: new mongoose.Types.ObjectId(id)
+            },
+            {
+                $set: updateData
+            },
+            {
+                new: true,
+                runValidators: true,
+                upsert: true
+            })
     }
 
     async getAboutById(id) {

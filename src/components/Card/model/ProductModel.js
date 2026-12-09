@@ -11,9 +11,9 @@ const ProductSchema = new Schema({
         type: String
     },
 
-    image: {
+    image: [{
         type: String
-    },
+    }],
     price: {
         type: String
     },

@@ -21,6 +21,7 @@ class CardService {
         contact,
         whatsapp,
         otheremail,
+        shop_name,
         shop_address,
         website,
         socialmedia,
@@ -46,8 +47,10 @@ class CardService {
         short_description,
         show,
         caption,
+        photo,
         media_link,
         title,
+        document,
         is_document,
         is_video,
         is_gallery,
@@ -57,7 +60,18 @@ class CardService {
         button_text,
         button_link,
         show_from_date,
-        show_until_date
+        show_until_date,
+        payment_type,
+        upi_id,
+        qr_image,
+        payment_link,
+        bank_name,
+        acc_holder,
+        acc_number,
+        ifsc,
+        gst_number,
+        pan,
+        payment_note
     }) {
 
 
@@ -95,7 +109,7 @@ class CardService {
 
         if (type == CARD_TYPE.PRIMARY_INFO) {
 
-            const existingUser = await CardRepository.getUserInfoById(id,);
+            const existingUser = await CardRepository.getUserInfoById(id);
 
             if (!existingUser) {
                 throw new ServiceError('DATA_NOT_EXIST');
@@ -103,7 +117,7 @@ class CardService {
             let updateLogo = existingUser.logo;
 
             // Only replace image, new image is uploaded
-            if (logo && logo !== existingUser.logo) {
+            if (logo && logo !== existingUser.logo)  {
                 updateLogo = logo;
             }
 
@@ -117,6 +131,7 @@ class CardService {
                 contact: parsedContact,
                 whatsapp: parsedWhatsapp,
                 otheremail: parsedOtherEmail,
+                shop_name,
                 shop_address,
                 website,
                 socialmedia: parsedSocialmedia,
@@ -158,10 +173,9 @@ class CardService {
             return review;
         }
         else if (type == CARD_TYPE.PRODUCT) {
-             const existingProduct = await CardRepository.getProductInfoById(id);
-             let updateImage;
+            const existingProduct = await CardRepository.getProductInfoById(id);
+            let updateImage;
 
-            // Only replace image, new image is uploaded
             if (existingProduct && existingProduct.image) {
                 updateImage = existingProduct.image;
             }
@@ -169,7 +183,7 @@ class CardService {
                 updateImage = image;
             }
             const product = await CardRepository.editProduct({
-                 id,
+                id,
                 section_title,
                 image: updateImage,
                 price,
@@ -179,26 +193,48 @@ class CardService {
                 short_description,
                 show
             });
-            if(product && image && existingProduct?.image && image !== existingProduct.image){
+            if (product && image && existingProduct?.image && image !== existingProduct.image) {
                 await deleteImage(existingProduct.image);
             }
             return product;
         }
         else if (type == CARD_TYPE.MEDIA) {
+
+            const existingmedia = await CardRepository.getMediaById(id);
+
+            let updatephoto = existingmedia?.photo;
+            let updatedocument = existingmedia?.document;
+
+            if (photo) {
+                updatephoto = photo;
+            }
+
+            if (document) {
+                updatedocument = document;
+            }
+
             const media = await CardRepository.editMedia({
-                 id,
+                id,
                 caption,
+                photo: updatephoto,
+                document: updatedocument,
                 media_link,
                 title,
                 is_document,
                 is_video,
-                is_gallery,
-            })
+                is_gallery
+            });
+            if (media && photo && existingmedia?.photo && photo !== existingmedia.photo) {
+                await deleteImage(existingmedia.image);
+            }
+            if (media && document && existingmedia?.document && document !== existingmedia.document) {
+                await deleteImage(existingmedia.document);
+            }  
             return media;
         }
         else if (type == CARD_TYPE.POPUP) {
             const popup = await CardRepository.editPopup({
-                 id,
+                id,
                 popup_title,
                 emoji,
                 message,
@@ -209,6 +245,37 @@ class CardService {
                 show
             })
             return popup;
+
+        } else if (type == CARD_TYPE.PAYMENT) {
+            const existingpayment = await CardRepository.getPaymentById(id);
+            console.log(existingpayment);
+            let updateImage;
+
+            if (existingpayment && existingpayment.qr_image) {
+                updateImage = existingpayment.qr_image;
+            }
+            if (qr_image && qr_image !== updateImage) {
+                updateImage = qr_image;
+            }
+
+            const payment = await CardRepository.editPayment({
+                id,
+                payment_type,
+                upi_id,
+                qr_image: updateImage,
+                payment_link,
+                bank_name,
+                acc_holder,
+                acc_number,
+                ifsc,
+                gst_number,
+                pan,
+                payment_note
+            })
+            if (payment && qr_image && existingpayment?.qr_image && qr_image !== existingpayment.qr_image) {
+                await deleteImage(existingpayment.qr_image);
+            }
+            return payment;
         }
 
         throw new ServiceError('DATA_NOT_EXIST');
@@ -216,44 +283,44 @@ class CardService {
 
     async findByIdType(id, type) {
 
-    if (!id || !type || !mongoose.Types.ObjectId.isValid(id)) {
-        throw new ServiceError('DATA_NOT_EXIST');
+        if (!id || !type || !mongoose.Types.ObjectId.isValid(id)) {
+            throw new ServiceError('DATA_NOT_EXIST');
+        }
+
+        let result;
+
+        if (type === CARD_TYPE.PRIMARY_INFO) {
+            result = await CardRepository.getUserInfoById(id);
+
+        } else if (type === CARD_TYPE.ABOUT) {
+            result = await CardRepository.getAboutById(id);
+
+        } else if (type === CARD_TYPE.MEDIA) {
+            result = await CardRepository.getMediaById(id);
+
+        } else if (type === CARD_TYPE.POPUP) {
+            result = await CardRepository.getPopupById(id);
+
+        } else if (type === CARD_TYPE.PAYMENT) {
+            result = await CardRepository.getPaymentById(id);
+
+        } else if (type === CARD_TYPE.PRODUCT) {
+            result = await CardRepository.getProductById(id);
+
+        } else if (type === CARD_TYPE.REVIEWS) {
+            result = await CardRepository.getReviewsById(id);
+
+        } else {
+            throw new ServiceError('DATA_NOT_EXIST');
+        }
+
+
+        if (!result) {
+            throw new ServiceError('DATA_NOT_EXIST');
+        }
+
+        return result;
     }
-
-    let result;
-
-    if (type === CARD_TYPE.PRIMARY_INFO) {
-        result = await CardRepository.getUserInfoById(id);
-
-    } else if (type === CARD_TYPE.ABOUT) {
-        result = await CardRepository.getAboutById(id);
-
-    } else if (type === CARD_TYPE.MEDIA) {
-        result = await CardRepository.getMediaById(id);
-
-    } else if (type === CARD_TYPE.POPUP) {
-        result = await CardRepository.getPopupById(id);
-
-    } else if (type === CARD_TYPE.PAYMENT) {
-        result = await CardRepository.getPaymentById(id);
-
-    } else if (type === CARD_TYPE.PRODUCT) {
-        result = await CardRepository.getProductById(id);
-
-    } else if (type === CARD_TYPE.REVIEWS) {
-        result = await CardRepository.getReviewsById(id);
-
-    } else {
-        throw new ServiceError('DATA_NOT_EXIST');
-    }
-
-  
-    if (!result) {
-        throw new ServiceError('DATA_NOT_EXIST');
-    }
-
-    return result;
-}
 }
 
 module.exports = new CardService();

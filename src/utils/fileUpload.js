@@ -38,8 +38,13 @@ const deleteImage = async (imageUrl) => {
    }
 
    try {
-      await fsPromises.unlink(imageUrl);
-      console.log("🚀 ~ deleteImage ~ imageUrl:", imageUrl)
+       if (Array.isArray(imageUrl)) {
+         for (const image of imageUrl) {
+            await fsPromises.unlink(image);
+         }
+      } else {
+         await fsPromises.unlink(imageUrl);
+      }
  
    } catch (error) {
       if (error.code === 'ENOENT') {

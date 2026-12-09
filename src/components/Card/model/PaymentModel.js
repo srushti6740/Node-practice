@@ -12,27 +12,27 @@ const PaymentSchema = new Schema({
         type: String,
         enum: Object.values(PAYMENT_TYPE)
     },
-    upi_id: {
+    upi_id: [{
         type: String
-    },
-    qr_image: {
+    }],
+    qr_image: [{
         type: String
-    },
-    link: {
+    }],
+    payment_link: [{
         type: String
-    },
-    bank_name: {
+    }],
+    bank_name: [{
         type: String
-    },
-    acc_holder: {
+    }],
+    acc_holder: [{
         type: String
-    },
-    acc_number: {
+    }],
+    acc_number: [{
         type: String
-    },
-    ifsc: {
+    }],
+    ifsc: [{
         type: String
-    },
+    }],
     gst_number: {
         type: String
     },

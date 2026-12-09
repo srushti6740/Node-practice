@@ -64,7 +64,7 @@ const CARD_TYPE = {
    PRIMARY_INFO : "primary_info",
    PRODUCT : "product",
    MEDIA : "media",
-   PAYMENT : "paymewnt",
+   PAYMENT : "payment",
    ABOUT : "about",
    REVIEWS : "reviews",
    POPUP : "popup"
