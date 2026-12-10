@@ -14,100 +14,100 @@ class CardRepository {
 
     async getUserInfoById(id) {
 
-    const result = await userServiceModel.aggregate([
-        {
-            $match: {
-                _id: new mongoose.Types.ObjectId(id)
-            }
-        },
-        {
-            $lookup: {
-                from: "users",
-                localField: "userId",
-                foreignField: "_id",
-                as: "userData"
-            }
-        },
-        {
-            $lookup: {
-                from: "categories",
-                localField: "categoryId",
-                foreignField: "_id",
-                as: "categoryData"
-            }
-        },
-        {
-            $lookup: {
-                from: "categories",
-                localField: "subcategoryId",
-                foreignField: "_id",
-                as: "subcategoryData"
-            }
-        },
-        {
-            $lookup: {
-                from: "plans",
-                localField: "planId",
-                foreignField: "_id",
-                as: "planData"
-            }
-        },
-        {
-            $addFields: {
-                name: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$userData.name", 0] },
-                        null
-                    ]
-                },
-                email: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$userData.email", 0] },
-                        null
-                    ]
-                },
-                phone_number: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$userData.phone_number", 0] },
-                        null
-                    ]
-                },
-                categoryName: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$categoryData.name", 0] },
-                        null
-                    ]
-                },
-                subcategoryName: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$subcategoryData.name", 0] },
-                        null
-                    ]
-                },
-                planName: {
-                    $ifNull: [
-                        { $arrayElemAt: ["$planData.name", 0] },
-                        null
-                    ]
+        const result = await userServiceModel.aggregate([
+            {
+                $match: {
+                    _id: new mongoose.Types.ObjectId(id)
+                }
+            },
+            {
+                $lookup: {
+                    from: "users",
+                    localField: "userId",
+                    foreignField: "_id",
+                    as: "userData"
+                }
+            },
+            {
+                $lookup: {
+                    from: "categories",
+                    localField: "categoryId",
+                    foreignField: "_id",
+                    as: "categoryData"
+                }
+            },
+            {
+                $lookup: {
+                    from: "categories",
+                    localField: "subcategoryId",
+                    foreignField: "_id",
+                    as: "subcategoryData"
+                }
+            },
+            {
+                $lookup: {
+                    from: "plans",
+                    localField: "planId",
+                    foreignField: "_id",
+                    as: "planData"
+                }
+            },
+            {
+                $addFields: {
+                    name: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$userData.name", 0] },
+                            null
+                        ]
+                    },
+                    email: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$userData.email", 0] },
+                            null
+                        ]
+                    },
+                    phone_number: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$userData.phone_number", 0] },
+                            null
+                        ]
+                    },
+                    categoryName: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$categoryData.name", 0] },
+                            null
+                        ]
+                    },
+                    subcategoryName: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$subcategoryData.name", 0] },
+                            null
+                        ]
+                    },
+                    planName: {
+                        $ifNull: [
+                            { $arrayElemAt: ["$planData.name", 0] },
+                            null
+                        ]
+                    }
+                }
+            },
+            {
+                $project: {
+                    userData: 0,
+                    categoryData: 0,
+                    subcategoryData: 0,
+                    planData: 0
                 }
             }
-        },
-        {
-            $project: {
-                userData: 0,
-                categoryData: 0,
-                subcategoryData: 0,
-                planData: 0
-            }
-        }
-    ]);
+        ]);
 
-    return result[0] || null;
-}
+        return result[0] || null;
+    }
 
     async editUserInfo({ id, what_you_do, owner_designation, one_line_about_you, logo, map_link, contact, whatsapp, otheremail, shop_address, shop_name, website, socialmedia, opening_hours, tagline }) {
         const updateData = {
-            id, what_you_do, owner_designation, one_line_about_you, logo, owner_designation, one_line_about_you, map_link, contact, whatsapp, otheremail, shop_address, shop_name, website, socialmedia, opening_hours, tagline
+            what_you_do, owner_designation, one_line_about_you, logo, owner_designation, one_line_about_you, map_link, contact, whatsapp, otheremail, shop_address, shop_name, website, socialmedia, opening_hours, tagline
         };
 
 
@@ -165,7 +165,7 @@ class CardRepository {
     }
 
     async editAbout({ id, what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }) {
-        const updateData = { id, what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }
+        const updateData = { what_you_do, owner_designation, one_line_about_you, heading, business_type, description, services, why_choose_us, year_started }
         // if (logo !== undefined && logo !== null && logo !== '') {
         //     updateData.logo = logo;
         // }
@@ -292,11 +292,11 @@ class CardRepository {
             })
     }
 
-    async editPayment({ id, payment_type, upi_id, qr_image, payment_link, bank_name, acc_holder, acc_number, ifsc, gst_number, pan, payment_note }) {
-        const updateData = { payment_type, upi_id, qr_image, payment_link, bank_name, acc_holder, acc_number, ifsc, gst_number, pan, payment_note }
+    async editPayment({ id, upi_payment_details, bank_payment_details, gst_number, pan, payment_note }) {
+        const updateData = { upi_payment_details, bank_payment_details, gst_number, pan, payment_note }
 
         Object.keys(updateData).forEach(key => {
-            if(updateData[key] === undefined){
+            if (updateData[key] === undefined) {
                 delete updateData[key];
             }
         })
@@ -347,10 +347,24 @@ class CardRepository {
 
     async getProductById(id) {
         return await ProductModel.findOne({
+            _id: new mongoose.Types.ObjectId(id)
+        });
+    }
+
+    async getAllproduct(id) {
+        return await ProductModel.find({
             userServiceId: new mongoose.Types.ObjectId(id)
         });
     }
 
+    async deleteAllProductData(id) {
+        return await ProductModel.deleteMany({ userServiceId: id });
+    }
+
+    async CreateProducts(products) {
+        return await ProductModel.insertMany(products);
+    }
 }
+
 
 module.exports = new CardRepository();

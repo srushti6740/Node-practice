@@ -18,7 +18,11 @@ class Controller {
          if (!mongoose.Types.ObjectId.isValid(id)) {
             throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
          }
-         let filePath, filePath1, filePath2, filePath3, filePath4 = {};
+         let filePath = {};
+         let filePath1 = {};
+         let filePath2 = {};
+         let filePath3 = {};
+         let filePath4 = {};
 
          const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
 
@@ -34,34 +38,58 @@ class Controller {
             filePath2 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'media');
          }
 
-         if (req.files?.qr_image){
-            filePath3 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'payment');
+        if (req.files?.qr_image) {
+            filePath3 = await FileUploader.multipleUploadFile(
+               req,
+               res,
+               allowedFileType,
+               'payment'
+            );
+         }
+      let qrImages = filePath3?.qr_image;
+      console.log(qrImages);
+         if (req.files?.document) {
+            filePath4 = await FileUploader.multipleUploadFile(
+               req,
+               res,
+               allowedFileType,
+               'document'
+            );
          }
 
-         if (req.files?.document) {
-    filePath4 = await FileUploader.multipleUploadFile(
-        req,
-        res,
-        allowedFileType,
-        'document'
-    );
-}
+         const { type } = req.body;
+
+         const primaryInfoFields = [
+            'what_you_do',
+            'owner_designation',
+            'one_line_about_you',
+            'map_link',
+            'contact',
+            'whatsapp',
+            'otheremail',
+            'shop_name',
+            'shop_address',
+            'website',
+            'socialmedia',
+            'opening_hours',
+            'tagline'
+         ];
+
+         const updateFields = {};
+
+         primaryInfoFields.forEach(key => {
+            if (req.body[key] !== undefined) {
+               updateFields[key] = req.body[key];
+            }
+         });
+
+         // Add uploaded logo only when a new logo exists
+         if (filePath?.logo) {
+            updateFields.logo = filePath.logo;
+         }
+
          const {
-            //primary_info
-            type,
-            what_you_do,
-            owner_designation,
-            one_line_about_you,
-            map_link,
-            contact,
-            whatsapp,
-            otheremail,
-            shop_name,
-            shop_address,
-            website,
-            socialmedia,
-            opening_hours,
-            tagline,
+
             // About
             heading,
             business_type,
@@ -98,13 +126,9 @@ class Controller {
             show_from_date,
             show_until_date,
             // Payment
-            payment_type,
-            upi_id,
-            payment_link,
-            bank_name,
-            acc_holder,
-            acc_number,
-            ifsc,
+            upi_payment_details,
+            bank_payment_details,
+            
             gst_number,
             pan,
             payment_note
@@ -115,20 +139,7 @@ class Controller {
             data = await cardService.editcardinfo({
                type,
                id,
-               what_you_do,
-               owner_designation,
-               one_line_about_you,
-               logo: filePath?.logo,
-               map_link,
-               contact,
-               whatsapp,
-               otheremail,
-               shop_name,
-               shop_address,
-               website,
-               socialmedia,
-               opening_hours,
-               tagline,
+               ...updateFields,
                heading,
                business_type,
                description,
@@ -162,14 +173,9 @@ class Controller {
                button_link,
                show_from_date,
                show_until_date,
-               payment_type,
-               upi_id,
-               qr_image: filePath3?.qr_image,
-               payment_link,
-               bank_name,
-               acc_holder,
-               acc_number,
-               ifsc,
+               upi_payment_details,
+               bank_payment_details,
+               qrImages,
                gst_number,
                pan,
                payment_note

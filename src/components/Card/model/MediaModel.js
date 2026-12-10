@@ -10,7 +10,7 @@ const MediaSchema = new Schema({
     photo: {
         type: String
     },
-    document:{
+    document: {
         type: String
     },
     caption: {
@@ -23,16 +23,16 @@ const MediaSchema = new Schema({
         type: String
     },
     title: {
-         type: String
+        type: String
     },
-    is_document:{
+    is_document: {
         type: Boolean
     },
     is_video: {
-          type: Boolean
+        type: Boolean
     },
     is_gallery: {
-          type: Boolean
+        type: Boolean
     }
 
 }, { timestamps: true })

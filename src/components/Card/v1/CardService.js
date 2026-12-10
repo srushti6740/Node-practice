@@ -38,6 +38,7 @@ class CardService {
         Number_of_reviews,
         google_review_link,
         google_place_id,
+        products,
         section_title,
         image,
         price,
@@ -61,14 +62,9 @@ class CardService {
         button_link,
         show_from_date,
         show_until_date,
-        payment_type,
-        upi_id,
-        qr_image,
-        payment_link,
-        bank_name,
-        acc_holder,
-        acc_number,
-        ifsc,
+        upi_payment_details,
+        bank_payment_details,
+        qrImages,
         gst_number,
         pan,
         payment_note
@@ -76,12 +72,14 @@ class CardService {
 
 
         // Parse JSON fields
-        const parseField = (value, defaultValue) => {
+        const parseField = (value) => {
 
-            if (value === undefined || value === null || value === '') {
-                return defaultValue;
+            if (value === undefined) {
+                return undefined;
             }
-
+            if (value === null || value === '') {
+                return value;
+            }
 
             if (typeof value === 'object') {
                 return value;
@@ -96,16 +94,14 @@ class CardService {
                 );
             }
         };
+        const parsedUpiPaymentDetails = upi_payment_details === undefined ? undefined : typeof upi_payment_details === 'string' ? JSON.parse(upi_payment_details) : upi_payment_details;
 
-        const parsedContact = parseField(contact, []);
-        const parsedWhatsapp = parseField(whatsapp, []);
-        const parsedOtherEmail = parseField(otheremail, []);
-        const parsedSocialmedia = parseField(socialmedia, []);
-
-        const parsedOpeningHours = parseField(opening_hours, {
-            show: true,
-            days: []
-        });
+        const parsedBankPaymentDetails = bank_payment_details === undefined ? undefined : typeof bank_payment_details === 'string' ? JSON.parse(bank_payment_details) : bank_payment_details;
+        const parsedContact = parseField(contact);
+        const parsedWhatsapp = parseField(whatsapp);
+        const parsedOtherEmail = parseField(otheremail);
+        const parsedSocialmedia = parseField(socialmedia);
+        const parsedOpeningHours = parseField(opening_hours);
 
         if (type == CARD_TYPE.PRIMARY_INFO) {
 
@@ -117,11 +113,11 @@ class CardService {
             let updateLogo = existingUser.logo;
 
             // Only replace image, new image is uploaded
-            if (logo && logo !== existingUser.logo)  {
+            if (logo && logo !== existingUser.logo) {
                 updateLogo = logo;
             }
 
-            const user_service = await CardRepository.editUserInfo({
+            const updateData = {
                 id,
                 logo: updateLogo,
                 what_you_do,
@@ -137,8 +133,13 @@ class CardService {
                 socialmedia: parsedSocialmedia,
                 opening_hours: parsedOpeningHours,
                 tagline
-            });
-
+            };
+            Object.keys(updateData).forEach(keys => {
+                if (updateData[keys] === undefined) {
+                    delete updateData[keys];
+                }
+            })
+            const user_service = await CardRepository.editUserInfo(updateData);
             if (
                 user_service &&
                 logo &&
@@ -147,6 +148,8 @@ class CardService {
             ) {
                 await deleteImage(existingUser.logo);
             }
+
+
 
             return user_service;
         }
@@ -173,29 +176,29 @@ class CardService {
             return review;
         }
         else if (type == CARD_TYPE.PRODUCT) {
-            const existingProduct = await CardRepository.getProductInfoById(id);
-            let updateImage;
+            const session = await mongoose.startSession();
+            const existingProduct = await CardRepository.getAllproduct(id);
 
-            if (existingProduct && existingProduct.image) {
-                updateImage = existingProduct.image;
+            if (existingProduct.length > 0) {
+                existingProduct.map(async product => {
+                    await deleteImage(product.image);
+                })
+                await CardRepository.deleteAllProductData(id);
             }
-            if (image && image !== updateImage) {
-                updateImage = image;
-            }
-            const product = await CardRepository.editProduct({
-                id,
-                section_title,
-                image: updateImage,
-                price,
-                name,
-                link,
-                category,
-                short_description,
-                show
-            });
-            if (product && image && existingProduct?.image && image !== existingProduct.image) {
-                await deleteImage(existingProduct.image);
-            }
+
+            const mapProduct = products.map(product => ({
+                userServiceId: id,
+                section_title: product.section_title,
+                image: product.image,
+                price: product.price,
+                name: product.name,
+                link: product.link,
+                category: product.category,
+                short_description: product.short_description,
+                show: product.show
+            }));
+            const product = await CardRepository.CreateProducts(mapProduct);
+
             return product;
         }
         else if (type == CARD_TYPE.MEDIA) {
@@ -229,7 +232,7 @@ class CardService {
             }
             if (media && document && existingmedia?.document && document !== existingmedia.document) {
                 await deleteImage(existingmedia.document);
-            }  
+            }
             return media;
         }
         else if (type == CARD_TYPE.POPUP) {
@@ -246,37 +249,41 @@ class CardService {
             })
             return popup;
 
-        } else if (type == CARD_TYPE.PAYMENT) {
-            const existingpayment = await CardRepository.getPaymentById(id);
-            console.log(existingpayment);
-            let updateImage;
+        }
+        else if (type == CARD_TYPE.PAYMENT) {
 
-            if (existingpayment && existingpayment.qr_image) {
-                updateImage = existingpayment.qr_image;
-            }
-            if (qr_image && qr_image !== updateImage) {
-                updateImage = qr_image;
+            const existingpayment = await CardRepository.getPaymentById(id);
+
+            const uploadedQrImages = qrImages
+                ? (Array.isArray(qrImages) ? qrImages : [qrImages])
+                : [];
+
+            let updatedUpiDetails = parsedUpiPaymentDetails;
+
+            if (parsedUpiPaymentDetails !== undefined) {
+
+                updatedUpiDetails = parsedUpiPaymentDetails.map((item, index) => ({
+                    ...item,
+                    qr_image:
+                        uploadedQrImages[index] ||
+                        item.qr_image ||
+                        existingpayment?.upi_payment_details?.[index]?.qr_image ||
+                        ''
+                }));
             }
 
             const payment = await CardRepository.editPayment({
                 id,
-                payment_type,
-                upi_id,
-                qr_image: updateImage,
-                payment_link,
-                bank_name,
-                acc_holder,
-                acc_number,
-                ifsc,
+                upi_payment_details: updatedUpiDetails,
+                bank_payment_details: parsedBankPaymentDetails,
                 gst_number,
                 pan,
                 payment_note
-            })
-            if (payment && qr_image && existingpayment?.qr_image && qr_image !== existingpayment.qr_image) {
-                await deleteImage(existingpayment.qr_image);
-            }
+            });
+
             return payment;
         }
+
 
         throw new ServiceError('DATA_NOT_EXIST');
     }
@@ -324,3 +331,55 @@ class CardService {
 }
 
 module.exports = new CardService();
+
+
+// if (type == CARD_TYPE.PRODUCT) {
+
+//     const session = await mongoose.startSession();
+
+//     let existingProduct = [];
+
+//     try {
+//         let newProducts = [];
+
+//         await session.withTransaction(async () => {
+
+//             // Get existing products
+//             existingProduct = await CardRepository.getAllproduct(id, session);
+
+//             // Delete existing products
+//             await CardRepository.deleteAllProductData(id, session);
+
+//             // Prepare new products
+//             const mapProduct = products.map(product => ({
+//                 userServiceId: id,
+//                 section_title: product.section_title,
+//                 image: product.image,
+//                 price: product.price,
+//                 name: product.name,
+//                 link: product.link,
+//                 category: product.category,
+//                 short_description: product.short_description,
+//                 show: product.show
+//             }));
+
+//             // Insert new products
+//             newProducts = await CardRepository.CreateProducts(
+//                 mapProduct,
+//                 session
+//             );
+//         });
+
+//         // Delete old images only after successful transaction
+//         for (const product of existingProduct) {
+//             if (product.image) {
+//                 await deleteImage(product.image);
+//             }
+//         }
+
+//         return newProducts;
+
+//     } finally {
+//         await session.endSession();
+//     }
+// }

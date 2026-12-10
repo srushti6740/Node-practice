@@ -71,6 +71,38 @@ const CARD_TYPE = {
 
 }
 
+const LANGUAGES = [
+  { code: "en", name: "English" },
+  { code: "hi", name: "हिंदी" },
+  { code: "mr", name: "मराठी" },
+  { code: "gu", name: "ગુજરાતી" },
+  { code: "bn", name: "বাংলা" },
+  { code: "kn", name: "ಕನ್ನಡ" },
+  { code: "ta", name: "தமிழ்" },
+  { code: "te", name: "తెలుగు" },
+  { code: "ml", name: "മലയാളം" },
+  { code: "pa", name: "ਪੰਜਾਬੀ" },
+  { code: "or", name: "ଓଡ଼ିଆ" },
+  { code: "as", name: "অসমীয়া" },
+  { code: "ur", name: "اردو" }
+];
+
+ const EDITOR_LANGUAGES = [
+  { code: "en", name: "English" },
+  { code: "hi", name: "हिंदी" },
+  { code: "mr", name: "मराठी" },
+  { code: "gu", name: "ગુજરાતી" },
+  { code: "bn", name: "বাংলা" },
+  { code: "kn", name: "ಕನ್ನಡ" },
+  { code: "ta", name: "தமிழ்" },
+  { code: "te", name: "తెలుగు" },
+  { code: "ml", name: "മലയാളം" },
+  { code: "pa", name: "ਪੰਜਾਬੀ" },
+  { code: "or", name: "ଓଡ଼ିଆ" },
+  { code: "as", name: "অসমীয়া" },
+  { code: "ur", name: "اردو" }
+];
+
 const OTP_VALID_MINUTES = 10;
 const MAX_OTP_ATTEMPTS = 5;
 const RESET_TOKEN_EXPIRES = '15m';
@@ -93,6 +125,8 @@ module.exports = {
    VISITOR_FORM,
    PAYMENT_TYPE,
    CARD_TYPE,
+   LANGUAGES,
+   EDITOR_LANGUAGES,
    OTP_VALID_MINUTES,
    MAX_OTP_ATTEMPTS,
    RESET_TOKEN_EXPIRES,
