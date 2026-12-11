@@ -9,11 +9,13 @@ const cardService = require('./CardService');
 const { json } = require('body-parser');
 const FileUploader = require('../../../services/fileUpload');
 const CardRepository = require('./CardRepository');
+const { CARD_TYPE } = require('../../../utils/constants');
 
 class Controller {
    static async editcardinfo(req, res) {
       try {
          const { id } = req.query;
+         const { type } = req.body;
 
          if (!mongoose.Types.ObjectId.isValid(id)) {
             throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
@@ -30,15 +32,15 @@ class Controller {
             filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
          }
 
-         if (req.files?.image) {
+         if (req.files) {
             filePath1 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'products');
          }
 
-         if (req.files?.photo) {
+         if (req.files) {
             filePath2 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'media');
          }
 
-        if (req.files?.qr_image) {
+         if (req.files && type == CARD_TYPE.PAYMENT) {
             filePath3 = await FileUploader.multipleUploadFile(
                req,
                res,
@@ -46,19 +48,17 @@ class Controller {
                'payment'
             );
          }
-      let qrImages = filePath3?.qr_image;
-      console.log(qrImages);
          if (req.files?.document) {
-            filePath4 = await FileUploader.multipleUploadFile(
-               req,
-               res,
-               allowedFileType,
-               'document'
-            );
+            filePath4 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'document');
          }
 
-         const { type } = req.body;
 
+         let parsedProducts = [];
+         if (type === CARD_TYPE.PRODUCT) {
+            if (req.body.products) {
+               parsedProducts = JSON.parse(req.body.products);
+            }
+         }
          const primaryInfoFields = [
             'what_you_do',
             'owner_designation',
@@ -74,6 +74,12 @@ class Controller {
             'opening_hours',
             'tagline'
          ];
+
+         const mediaFlags = {
+            is_video: req.body.is_video === "true",
+            is_gallery: req.body.is_gallery === "true",
+            is_document: req.body.is_document === "true"
+         };
 
          const updateFields = {};
 
@@ -109,6 +115,7 @@ class Controller {
             link,
             category,
             short_description,
+            products,
             show,
             // Media
             caption,
@@ -128,7 +135,6 @@ class Controller {
             // Payment
             upi_payment_details,
             bank_payment_details,
-            
             gst_number,
             pan,
             payment_note
@@ -151,21 +157,22 @@ class Controller {
                google_review_link,
                google_place_id,
                section_title,
-               image: filePath1?.image,
+               products: parsedProducts,
+               image: filePath1,
                price,
                name,
                link,
                category,
                short_description,
                show,
-               photo: filePath2?.photo,
+               photo: filePath2,
                caption,
                media_link,
                title,
                document: filePath4?.document,
-               is_document,
-               is_video,
-               is_gallery,
+               is_document: mediaFlags.is_document,
+               is_video: mediaFlags.is_video,
+               is_gallery: mediaFlags.is_gallery,
                popup_title,
                emoji,
                message,
@@ -175,7 +182,7 @@ class Controller {
                show_until_date,
                upi_payment_details,
                bank_payment_details,
-               qrImages,
+               qrImages: filePath3,
                gst_number,
                pan,
                payment_note

@@ -322,7 +322,7 @@ class CardRepository {
     }
 
     async getMediaById(id) {
-        return await MediaModel.findOne({
+        return await MediaModel.find({
             userServiceId: new mongoose.Types.ObjectId(id)
         });
     }
@@ -361,10 +361,32 @@ class CardRepository {
         return await ProductModel.deleteMany({ userServiceId: id });
     }
 
-    async CreateProducts(products) {
-        return await ProductModel.insertMany(products);
+    static async deleteMediaByType(id, mediaFilter) {
+
+    return await MediaModel.deleteMany({
+        userServiceId: id,
+        ...mediaFilter
+    });
+}
+
+    static async createMedia(data) {
+        return await MediaModel.create(data);
+    }
+
+    async CreateProducts(products, session) {
+        return await ProductModel.insertMany(
+            products,
+            { session }
+        );
+    }
+
+    async getAllproduct(id, session) {
+        return await ProductModel.find({
+            userServiceId: id
+        }).session(session);
     }
 }
+
 
 
 module.exports = new CardRepository();

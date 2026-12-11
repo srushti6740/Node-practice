@@ -9,4 +9,6 @@ router.post('/editcardinfo', [authorizationMiddleware.isUserAuthorized],  (req, 
 router.get('/cardDetails', [authorizationMiddleware.isUserAuthorized], (req, res) => controller.cardDetails(req, res));
 
 
+
+
 module.exports = router;

@@ -177,64 +177,134 @@ class CardService {
         }
         else if (type == CARD_TYPE.PRODUCT) {
             const session = await mongoose.startSession();
-            const existingProduct = await CardRepository.getAllproduct(id);
 
-            if (existingProduct.length > 0) {
-                existingProduct.map(async product => {
-                    await deleteImage(product.image);
-                })
-                await CardRepository.deleteAllProductData(id);
+            let existingProduct = [];
+
+            try {
+                let newProducts = [];
+
+                await session.withTransaction(async () => {
+
+                    existingProduct = await CardRepository.getAllproduct(id, session);
+                    console.log(existingProduct);
+                    // Delete existing products
+                    await CardRepository.deleteAllProductData(id, session);
+                    const productImages = image || {};
+                    // Prepare new products
+                    const mapProduct = products.map((product, index) => {
+
+                        const uploadedImage =
+                            productImages[`product_images_${index}`];
+
+                        return {
+                            userServiceId: id,
+                            section_title: product.section_title,
+                            image: uploadedImage ? [uploadedImage] : [],
+                            price: product.price,
+                            name: product.name,
+                            link: product.link,
+                            category: product.category,
+                            short_description: product.short_description,
+                            show: product.show,
+                            order: product.order
+                        };
+                    });
+
+                    newProducts = await CardRepository.CreateProducts(
+                        mapProduct,
+                        session
+                    );
+                });
+
+
+                const oldImages = existingProduct.flatMap(
+                    product => product.image || []
+                );
+
+                await Promise.all(
+                    oldImages.map(oldImage => deleteImage(oldImage))
+                );
+
+                return newProducts; 
+
+            } finally {
+                await session.endSession();
             }
-
-            const mapProduct = products.map(product => ({
-                userServiceId: id,
-                section_title: product.section_title,
-                image: product.image,
-                price: product.price,
-                name: product.name,
-                link: product.link,
-                category: product.category,
-                short_description: product.short_description,
-                show: product.show
-            }));
-            const product = await CardRepository.CreateProducts(mapProduct);
-
-            return product;
         }
+
         else if (type == CARD_TYPE.MEDIA) {
 
-            const existingmedia = await CardRepository.getMediaById(id);
+            const existingMedia = await CardRepository.getMediaById(id);
 
-            let updatephoto = existingmedia?.photo;
-            let updatedocument = existingmedia?.document;
+            let mediaFilter = [];
+            let oldFiles = [];
 
-            if (photo) {
-                updatephoto = photo;
+            // Identify selected media category
+            if (videoFlag) {
+
+                mediaFilter = { is_video: true };
+
+                oldFiles = existingMedia
+                    .filter(item => item.is_video === true)
+                    .map(item => item.photo)
+                    .filter(Boolean);
+
+            } else if (galleryFlag) {
+
+                mediaFilter = { is_gallery: true };
+
+                oldFiles = existingMedia
+                    .filter(item => item.is_gallery === true)
+                    .map(item => item.photo)
+                    .filter(Boolean);
+
+            } else if (documentFlag) {
+
+                mediaFilter = { is_document: true };
+
+                oldFiles = existingMedia
+                    .filter(item => item.is_document === true)
+                    .map(item => item.document)
+                    .filter(Boolean);
+
+            } else {
+                throw new CustomError(
+                    ['USER.INVALID_INPUT'],
+                    STATUS_CODES.BAD_REQUEST
+                );
             }
 
-            if (document) {
-                updatedocument = document;
-            }
+            // Delete only selected media category
+            await CardRepository.deleteMediaByType(id, mediaFilter);
 
-            const media = await CardRepository.editMedia({
-                id,
+            // Prepare new record
+            const mediaData = {
+                userServiceId: id,
+                photo: photo || null,
+                document: document || null,
                 caption,
-                photo: updatephoto,
-                document: updatedocument,
                 media_link,
                 title,
-                is_document,
-                is_video,
-                is_gallery
-            });
-            if (media && photo && existingmedia?.photo && photo !== existingmedia.photo) {
-                await deleteImage(existingmedia.image);
-            }
-            if (media && document && existingmedia?.document && document !== existingmedia.document) {
-                await deleteImage(existingmedia.document);
-            }
+                is_video: videoFlag,
+                is_gallery: galleryFlag,
+                is_document: documentFlag
+            };
+
+            // Insert new record
+            const media = await CardRepository.createMedia(mediaData);
+
+            // Delete old images after successful insertion
+            const newFiles = [photo, document].filter(Boolean);
+
+            await Promise.all(
+                [...new Set(oldFiles)]
+                    .filter(file => !newFiles.includes(file))
+                    .map(file => deleteImage(file))
+            );
+
             return media;
         }
+
         else if (type == CARD_TYPE.POPUP) {
             const popup = await CardRepository.editPopup({
                 id,
@@ -252,34 +322,40 @@ class CardService {
         }
         else if (type == CARD_TYPE.PAYMENT) {
 
-            const existingpayment = await CardRepository.getPaymentById(id);
+            const existingPayment = await CardRepository.getPaymentById(id);
+            const existingUpiData = existingPayment?.upi_payment_details || [];
 
-            const uploadedQrImages = qrImages
-                ? (Array.isArray(qrImages) ? qrImages : [qrImages])
-                : [];
+            const imagesToDelete = [];
 
-            let updatedUpiDetails = parsedUpiPaymentDetails;
+            const upiData = parsedUpiPaymentDetails.map((data, index) => {
 
-            if (parsedUpiPaymentDetails !== undefined) {
+                const newImage = qrImages?.[`qr_image_${index}`];
+                const oldImage = existingUpiData[index]?.qr_image;
 
-                updatedUpiDetails = parsedUpiPaymentDetails.map((item, index) => ({
-                    ...item,
-                    qr_image:
-                        uploadedQrImages[index] ||
-                        item.qr_image ||
-                        existingpayment?.upi_payment_details?.[index]?.qr_image ||
-                        ''
-                }));
-            }
+                if (data?.qr_image == null && !newImage && oldImage) {
+                    imagesToDelete.push(oldImage);
+                }
+
+                return {
+                    upi_id: data?.upi_id,
+                    qr_image: newImage || data?.qr_image || null,
+                    payment_link: data?.payment_link,
+                    order: data?.order,
+                };
+            });
 
             const payment = await CardRepository.editPayment({
                 id,
-                upi_payment_details: updatedUpiDetails,
+                upi_payment_details: upiData,
                 bank_payment_details: parsedBankPaymentDetails,
                 gst_number,
                 pan,
                 payment_note
             });
+
+            await Promise.all(
+                imagesToDelete.map(image => deleteImage(image))
+            );
 
             return payment;
         }
