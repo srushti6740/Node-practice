@@ -20,45 +20,43 @@ class Controller {
          if (!mongoose.Types.ObjectId.isValid(id)) {
             throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
          }
+
+         const allowedFileType = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/svg+xml'];
+
          let filePath = {};
          let filePath1 = {};
-         let filePath2 = {};
          let filePath3 = {};
-         let filePath4 = {};
+         let mediaFiles = {};
 
-         const allowedFileType = ['application/pdf', 'image/jpeg', 'image/png', 'image/svg+xml'];
-
+         // Logo upload
          if (req.files?.logo) {
             filePath = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'logo');
          }
 
-         if (req.files) {
+         // Product upload
+         if (type === CARD_TYPE.PRODUCT && req.files) {
             filePath1 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'products');
          }
 
-         if (req.files) {
-            filePath2 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'media');
+         // Media upload - dynamic fields
+         if ((type === CARD_TYPE.GALLERY || type === CARD_TYPE.DOCUMENT) && req.files) {
+            mediaFiles = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'media');
          }
 
-         if (req.files && type == CARD_TYPE.PAYMENT) {
-            filePath3 = await FileUploader.multipleUploadFile(
-               req,
-               res,
-               allowedFileType,
-               'payment'
-            );
+         if (type === CARD_TYPE.PAYMENT && req.files?.payment) {
+            filePath3 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'payment');
          }
-         if (req.files?.document) {
-            filePath4 = await FileUploader.multipleUploadFile(req, res, allowedFileType, 'document');
-         }
-
-
          let parsedProducts = [];
-         if (type === CARD_TYPE.PRODUCT) {
-            if (req.body.products) {
+
+         if (type === CARD_TYPE.PRODUCT && req.body.products) {
+            try {
                parsedProducts = JSON.parse(req.body.products);
+            } catch {
+               throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
             }
          }
+
+         // Primary information fields
          const primaryInfoFields = [
             'what_you_do',
             'owner_designation',
@@ -75,56 +73,42 @@ class Controller {
             'tagline'
          ];
 
-         const mediaFlags = {
-            is_video: req.body.is_video === "true",
-            is_gallery: req.body.is_gallery === "true",
-            is_document: req.body.is_document === "true"
-         };
-
          const updateFields = {};
 
-         primaryInfoFields.forEach(key => {
+         primaryInfoFields.forEach((key) => {
             if (req.body[key] !== undefined) {
                updateFields[key] = req.body[key];
             }
          });
 
-         // Add uploaded logo only when a new logo exists
          if (filePath?.logo) {
             updateFields.logo = filePath.logo;
          }
 
          const {
-
-            // About
             heading,
             business_type,
             description,
             services,
             why_choose_us,
             year_started,
-            // Reviews
+
             star_rating,
             Number_of_reviews,
             google_review_link,
             google_place_id,
-            // Product
+
             section_title,
             price,
             name,
             link,
             category,
             short_description,
-            products,
             show,
-            // Media
-            caption,
-            media_link,
-            title,
-            is_document,
-            is_video,
-            is_gallery,
-            // PopUp
+
+            gallery,
+            documents,
+            videos,
             popup_title,
             emoji,
             message,
@@ -132,47 +116,85 @@ class Controller {
             button_link,
             show_from_date,
             show_until_date,
-            // Payment
+
             upi_payment_details,
             bank_payment_details,
             gst_number,
             pan,
             payment_note
          } = req.body;
-         let data;
 
+         let data;
+         // Parse products
+
+         // Parse media subtype data
+         let parsedGallery = [];
+
+         if (type === CARD_TYPE.GALLERY) {
+            try {
+               parsedGallery = JSON.parse(gallery);
+            } catch {
+               throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
+            }
+         }
+
+         let parsedDocument = [];
+
+         if (type === CARD_TYPE.DOCUMENT) {
+            try {
+               parsedDocument = JSON.parse(documents);
+            } catch {
+               throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
+            }
+         }
+         let parseVideos = [];
+
+         if (type === CARD_TYPE.VIDEO) {
+            try {
+               parseVideos = JSON.parse(videos);
+            } catch {
+               throw new CustomError(['USER.INVALID_INPUT'], STATUS_CODES.BAD_REQUEST);
+            }
+         }
          try {
             data = await cardService.editcardinfo({
                type,
                id,
+
                ...updateFields,
+
                heading,
                business_type,
                description,
                services,
                why_choose_us,
                year_started,
+
                star_rating,
                Number_of_reviews,
                google_review_link,
                google_place_id,
+
                section_title,
                products: parsedProducts,
                image: filePath1,
+
                price,
                name,
                link,
                category,
                short_description,
                show,
-               photo: filePath2,
-               caption,
-               media_link,
-               title,
-               document: filePath4?.document,
-               is_document: mediaFlags.is_document,
-               is_video: mediaFlags.is_video,
-               is_gallery: mediaFlags.is_gallery,
+
+               // MEDIA
+               gallery: parsedGallery,
+               galleryImages: mediaFiles,
+
+               documents: parsedDocument,
+               documentImages: mediaFiles,
+
+               videos: parseVideos,
+
                popup_title,
                emoji,
                message,
@@ -180,6 +202,7 @@ class Controller {
                button_link,
                show_from_date,
                show_until_date,
+
                upi_payment_details,
                bank_payment_details,
                qrImages: filePath3,
@@ -191,9 +214,11 @@ class Controller {
             if (!(error instanceof ServiceError)) {
                throw error;
             }
+
             switch (error.error) {
                case 'EMAIL_ALREADY_EXISTS':
                   throw new CustomError(['USER.ALREADY_REGISTER'], STATUS_CODES.CONFLICT);
+
                default:
                   throw error;
             }
@@ -207,6 +232,7 @@ class Controller {
          });
       } catch (error) {
          logger.error(__filename, 'editcardinfo', req.custom.uuid, 'Error during edit card info', error);
+
          return handleHTTPError({ error, res });
       }
    }

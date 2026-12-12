@@ -50,57 +50,78 @@ const PRIORITE = {
 };
 
 const VISITOR_FORM = {
-  ENQUIRY_FORM : 'Enquiry form',
-  CUSTOMER_REVIEWS_ON_CARD: 'Customer reviews on the card',
-  APPOINTMENT_BOOKING : 'Appointment booking'
-}
+   ENQUIRY_FORM: 'Enquiry form',
+   CUSTOMER_REVIEWS_ON_CARD: 'Customer reviews on the card',
+   APPOINTMENT_BOOKING: 'Appointment booking'
+};
 
 const PAYMENT_TYPE = {
-   UPI : "upi",
-   BANK : "bank"
-}
-
+   UPI: 'upi',
+   BANK: 'bank'
+};
+const MEDIA_CONFIG = {
+   gallery: {
+      flag: 'is_gallery',
+      isGallery: true,
+      isVideo: false,
+      isDocument: false
+   },
+   video: {
+      flag: 'is_video',
+      isGallery: false,
+      isVideo: true,
+      isDocument: false
+   },
+   document: {
+      flag: 'is_document',
+      isGallery: false,
+      isVideo: false,
+      isDocument: true
+   }
+};
 const CARD_TYPE = {
-   PRIMARY_INFO : "primary_info",
-   PRODUCT : "product",
-   MEDIA : "media",
-   PAYMENT : "payment",
-   ABOUT : "about",
-   REVIEWS : "reviews",
-   POPUP : "popup"
-
-}
+   PRIMARY_INFO: 'primary_info',
+   PRODUCT: 'product',
+   MEDIA: 'media',
+   GALLERY: 'gallery',
+   VIDEO: 'videos',
+   DOCUMENT: 'documents',
+   PAYMENT: 'payment',
+   ABOUT: 'about',
+   REVIEWS: 'reviews',
+   POPUP: 'popup'
+};
 
 const LANGUAGES = [
-  { code: "en", name: "English" },
-  { code: "hi", name: "हिंदी" },
-  { code: "mr", name: "मराठी" },
-  { code: "gu", name: "ગુજરાતી" },
-  { code: "bn", name: "বাংলা" },
-  { code: "kn", name: "ಕನ್ನಡ" },
-  { code: "ta", name: "தமிழ்" },
-  { code: "te", name: "తెలుగు" },
-  { code: "ml", name: "മലയാളം" },
-  { code: "pa", name: "ਪੰਜਾਬੀ" },
-  { code: "or", name: "ଓଡ଼ିଆ" },
-  { code: "as", name: "অসমীয়া" },
-  { code: "ur", name: "اردو" }
+   { code: 'en', name: 'English' },
+   { code: 'hi', name: 'हिंदी' },
+   { code: 'mr', name: 'मराठी' },
+   { code: 'gu', name: 'ગુજરાતી' },
+   { code: 'bn', name: 'বাংলা' },
+   { code: 'kn', name: 'ಕನ್ನಡ' },
+   { code: 'ta', name: 'தமிழ்' },
+   { code: 'te', name: 'తెలుగు' },
+   { code: 'ml', name: 'മലയാളം' },
+   { code: 'pa', name: 'ਪੰਜਾਬੀ' },
+   { code: 'or', name: 'ଓଡ଼ିଆ' },
+   { code: 'as', name: 'অসমীয়া' },
+   { code: 'ur', name: 'اردو' }
 ];
 
- const EDITOR_LANGUAGES = [
-  { code: "en", name: "English" },
-  { code: "hi", name: "हिंदी" },
-  { code: "mr", name: "मराठी" },
-  { code: "gu", name: "ગુજરાતી" },
-  { code: "bn", name: "বাংলা" },
-  { code: "kn", name: "ಕನ್ನಡ" },
-  { code: "ta", name: "தமிழ்" },
-  { code: "te", name: "తెలుగు" },
-  { code: "ml", name: "മലയാളം" },
-  { code: "pa", name: "ਪੰਜਾਬੀ" },
-  { code: "or", name: "ଓଡ଼ିଆ" },
-  { code: "as", name: "অসমীয়া" },
-  { code: "ur", name: "اردو" }
+const EDITOR_LANGUAGES = [
+   { code: 'en', name: 'English' },
+   { code: 'hi', name: 'हिंदी' },
+   { code: 'mr', name: 'मराठी' },
+   { code: 'gu', name: 'ગુજરાતી' },
+   { code: 'bn', name: 'বাংলা' },
+   { code: 'kn', name: 'ಕನ್ನಡ' },
+   { code: 'ta', name: 'தமிழ்' },
+   { code: 'te', name: 'తెలుగు' },
+   { code: 'ml', name: 'മലയാളം' },
+   { code: 'pa', name: 'ਪੰਜਾਬੀ' },
+   { code: 'or', name: 'ଓଡ଼ିଆ' },
+   { code: 'as', name: 'অসমীয়া' },
+   { code: 'ur', name: 'اردو' }
 ];
 
 const OTP_VALID_MINUTES = 10;
@@ -124,6 +145,7 @@ module.exports = {
    PRIORITE,
    VISITOR_FORM,
    PAYMENT_TYPE,
+   MEDIA_CONFIG,
    CARD_TYPE,
    LANGUAGES,
    EDITOR_LANGUAGES,
